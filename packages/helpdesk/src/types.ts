@@ -33,3 +33,12 @@ export type DueReport = JsonBody<HelpdeskPaths["/api/v1/helpdesk/reports/due"]["
 export type SatisfactionReport = JsonBody<HelpdeskPaths["/api/v1/helpdesk/reports/satisfaction"]["get"]>;
 export type TimeReport = JsonBody<HelpdeskPaths["/api/v1/helpdesk/reports/time"]["get"]>;
 export type BacklogReport = JsonBody<HelpdeskPaths["/api/v1/helpdesk/reports/backlog"]["get"]>;
+
+/** A ticket as its requester sees it in the portal: no assignee, team, priority or times. */
+export type PortalTicketResponse = JsonBody<
+  HelpdeskPaths["/api/v1/helpdesk/portal/tickets/{ticketId}"]["get"]
+>;
+/** A message of a portal ticket: public messages only. */
+export type PortalMessageResponse = JsonBody<
+  HelpdeskPaths["/api/v1/helpdesk/portal/tickets/{ticketId}/messages"]["get"]
+>["items"][number];

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ReportsPage, TicketDetail, TicketInboxPage, helpdeskModule } from "./index.ts";
+import { PortalPage, ReportsPage, TicketDetail, TicketInboxPage, helpdeskModule } from "./index.ts";
 import { Wrapper, fakeClient } from "./test-support.tsx";
 
 afterEach(cleanup);
@@ -73,7 +73,11 @@ describe("the ticket inbox", () => {
 describe("the module", () => {
   it("registers the inbox and the reports behind the permission to read tickets", () => {
     const module = helpdeskModule();
-    expect(module.routes?.map((route) => route.path)).toEqual(["/helpdesk", "/helpdesk/reports"]);
+    expect(module.routes?.map((route) => route.path)).toEqual([
+      "/helpdesk",
+      "/helpdesk/reports",
+      "/helpdesk/portal",
+    ]);
     expect(module.routes?.[0]?.permission).toBe("Helpdesk.Tickets.Read");
   });
 });
@@ -166,5 +170,56 @@ describe("the reports page", () => {
     expect(await screen.findByText("12 tickets are open now.")).toBeTruthy();
     expect(fake.calls).toHaveLength(6);
     expect((fake.calls[0]?.options?.query as { from: string }).from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe("the portal", () => {
+  it("lists the requester's tickets, opens one and sends an answer", async () => {
+    const id = "44444444-4444-4444-8444-444444444444";
+    const own = {
+      id,
+      number: 9,
+      subject: "Cannot sign in",
+      status: "open",
+      category: null,
+      createdAt: "2020-01-01T09:00:00Z",
+      lastMessageAt: "2020-01-02T09:00:00Z",
+      solvedAt: null,
+      closedAt: null,
+      version: "1",
+    };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/portal/tickets": () => ({ items: [own] }),
+      "GET /api/v1/helpdesk/portal/tickets/{ticketId}": () => own,
+      "GET /api/v1/helpdesk/portal/tickets/{ticketId}/messages": () => ({
+        items: [
+          {
+            id: "m1",
+            direction: "out",
+            authorKind: "agent",
+            sentAt: "2020-01-02T09:00:00Z",
+            body: "Try again now",
+          },
+        ],
+        nextCursor: null,
+      }),
+      "POST /api/v1/helpdesk/portal/tickets/{ticketId}/messages": () => ({ id: "m2" }),
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Requester"]}>
+        <PortalPage />
+      </Wrapper>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Cannot sign in/ }));
+    expect(await screen.findByText("Try again now")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Your answer/), { target: { value: "Still failing" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send answer" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "POST")).toBe(true);
+    });
+    expect((fake.calls.find((call) => call.method === "POST")?.options?.body as { body: string }).body).toBe(
+      "Still failing",
+    );
+    expect(screen.getByRole("button", { name: "Mark as solved" })).toBeTruthy();
   });
 });
