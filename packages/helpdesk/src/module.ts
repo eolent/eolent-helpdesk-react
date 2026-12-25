@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { ModuleRegistration } from "@eolent/core";
 import { TicketInboxPage } from "./inbox.tsx";
+import { ReportsPage, readReports } from "./reports.tsx";
 
 /** The permission that opens the inbox. */
 export const readTickets = "Helpdesk.Tickets.Read";
@@ -14,6 +15,7 @@ export function helpdeskModule(): ModuleRegistration<ComponentType> {
     name: "Helpdesk",
     routes: [
       { id: "helpdesk.inbox", path: "/helpdesk", component: TicketInboxPage, permission: readTickets },
+      { id: "helpdesk.reports", path: "/helpdesk/reports", component: ReportsPage, permission: readReports },
     ],
     menu: [
       {
@@ -22,6 +24,13 @@ export function helpdeskModule(): ModuleRegistration<ComponentType> {
         route: "helpdesk.inbox",
         order: 20,
         permission: readTickets,
+      },
+      {
+        id: "helpdesk.menu.reports",
+        label: "helpdesk.menu.reports",
+        route: "helpdesk.reports",
+        order: 21,
+        permission: readReports,
       },
     ],
   };

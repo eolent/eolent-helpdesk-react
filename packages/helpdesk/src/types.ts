@@ -25,3 +25,11 @@ export const ticketPriorities = ["low", "normal", "high", "urgent"] as const;
 export type MessageResponse = JsonBody<
   HelpdeskPaths["/api/v1/helpdesk/tickets/{ticketId}/messages"]["get"]
 >["items"][number];
+
+/** The reports of `GET /api/v1/helpdesk/reports/<name>`, as their operations answer. */
+export type VolumeReport = JsonBody<HelpdeskPaths["/api/v1/helpdesk/reports/volume"]["get"]>;
+export type TimesReport = JsonBody<HelpdeskPaths["/api/v1/helpdesk/reports/times"]["get"]>;
+export type DueReport = JsonBody<HelpdeskPaths["/api/v1/helpdesk/reports/due"]["get"]>;
+export type SatisfactionReport = JsonBody<HelpdeskPaths["/api/v1/helpdesk/reports/satisfaction"]["get"]>;
+export type TimeReport = JsonBody<HelpdeskPaths["/api/v1/helpdesk/reports/time"]["get"]>;
+export type BacklogReport = JsonBody<HelpdeskPaths["/api/v1/helpdesk/reports/backlog"]["get"]>;

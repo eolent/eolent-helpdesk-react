@@ -53,6 +53,14 @@ The module does not render a page of its own. An Eolent application's web projec
 - `useClient` (function): The client of the nearest provider.
 - `TicketInboxPage` (function): The ticket inbox: a filtered list of tickets (`GET /api/v1/helpdesk/tickets`, filters by status and priority, sorted by creation) or, when a view is chosen in the address (`?view=<id>`), the tickets of that view (`GET /api/v1/helpdesk/views/{viewId}/tickets`, the first page). Route `/helpdesk`, permission `Helpdesk.Tickets.Read`.
 - `TicketDetail` (function): The open ticket (`/helpdesk/<id>`, opened from the inbox): subject and priority editable (`PATCH` with `If-Match`), moves to open, waiting and solved (`set-status`), and the conversation: the messages (`GET .../messages`) with an answer form (`Helpdesk.Tickets.Reply`) and a note form (`Helpdesk.Tickets.Update`). A closed ticket takes no change. Props: `id`, `onChanged`, `onClose`.
+- `ReportsPage` (function): The reports (`GET /api/v1/helpdesk/reports/{volume,times,due,satisfaction,time,backlog}`) for one range of days (default the last 30 days): volume, response and resolution times in minutes, due times, ratings, time spent and the tickets open now; a report that hit its row limit says so. Route `/helpdesk/reports`, permission `Helpdesk.Reports.Read`.
+- `readReports` (value): The permission `Helpdesk.Reports.Read` of the reports page.
+- `VolumeReport` (type): The volume report.
+- `TimesReport` (type): The response and resolution times report.
+- `DueReport` (type): The due times report.
+- `SatisfactionReport` (type): The ratings report.
+- `TimeReport` (type): The time spent report.
+- `BacklogReport` (type): The backlog report.
 - `readTickets` (value): The permission `Helpdesk.Tickets.Read` of the inbox.
 - `ticketStatuses` (value): The six fixed status codes of a ticket.
 - `ticketPriorities` (value): The priority codes of a ticket.
