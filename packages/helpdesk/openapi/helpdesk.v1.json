@@ -4350,6 +4350,71 @@
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "First day of the range, yyyy-MM-dd (UTC).",
+            "required": true
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Last day of the range, yyyy-MM-dd (UTC), not before from.",
+            "required": true
+          },
+          {
+            "name": "team",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this team (id)."
+          },
+          {
+            "name": "assignee",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this assignee (user id)."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets of this category code."
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets that came through this channel."
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this company (id)."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Open tickets per status, team and age band at the end of each day of the range (at most 92 days) and now (PRD Q3), rebuilt from the history of status and team changes. The filters apply to the ticket's values now. Query: from and to (yyyy-MM-dd), optional team, assignee, category, channel, company.",
@@ -4575,6 +4640,71 @@
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "First day of the range, yyyy-MM-dd (UTC).",
+            "required": true
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Last day of the range, yyyy-MM-dd (UTC), not before from.",
+            "required": true
+          },
+          {
+            "name": "team",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this team (id)."
+          },
+          {
+            "name": "assignee",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this assignee (user id)."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets of this category code."
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets that came through this channel."
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this company (id)."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Due times in the range that were met, missed or are still waiting, and the tickets overdue now (PRD Q5). Query: from and to (yyyy-MM-dd, at most 366 days), optional team, assignee, category, channel, company. Spam, merged-away and erased tickets are not counted. A report that reached its row limit says truncated.",
@@ -4689,6 +4819,71 @@
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "First day of the range, yyyy-MM-dd (UTC).",
+            "required": true
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Last day of the range, yyyy-MM-dd (UTC), not before from.",
+            "required": true
+          },
+          {
+            "name": "team",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this team (id)."
+          },
+          {
+            "name": "assignee",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this assignee (user id)."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets of this category code."
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets that came through this channel."
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this company (id)."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Good and bad ratings given in the range, the good share and the comments (PRD Q6). Query: from and to (yyyy-MM-dd, at most 366 days), optional team, assignee, category, channel, company. Spam, merged-away and erased tickets are not counted. A report that reached its row limit says truncated.",
@@ -4797,6 +4992,71 @@
         "security": [
           {
             "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "First day of the range, yyyy-MM-dd (UTC).",
+            "required": true
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Last day of the range, yyyy-MM-dd (UTC), not before from.",
+            "required": true
+          },
+          {
+            "name": "team",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this team (id)."
+          },
+          {
+            "name": "assignee",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this assignee (user id)."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets of this category code."
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets that came through this channel."
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this company (id)."
           }
         ],
         "responses": {
@@ -4937,6 +5197,71 @@
         "security": [
           {
             "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "First day of the range, yyyy-MM-dd (UTC).",
+            "required": true
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Last day of the range, yyyy-MM-dd (UTC), not before from.",
+            "required": true
+          },
+          {
+            "name": "team",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this team (id)."
+          },
+          {
+            "name": "assignee",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this assignee (user id)."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets of this category code."
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets that came through this channel."
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this company (id)."
           }
         ],
         "responses": {
@@ -5107,6 +5432,71 @@
         "security": [
           {
             "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "First day of the range, yyyy-MM-dd (UTC).",
+            "required": true
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Last day of the range, yyyy-MM-dd (UTC), not before from.",
+            "required": true
+          },
+          {
+            "name": "team",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this team (id)."
+          },
+          {
+            "name": "assignee",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this assignee (user id)."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets of this category code."
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only tickets that came through this channel."
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Only tickets of this company (id)."
           }
         ],
         "responses": {

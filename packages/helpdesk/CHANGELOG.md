@@ -9,4 +9,5 @@
 - The knowledge base (`KnowledgeBasePage`): reader with helpful rating and editor with create, edit, publish and unpublish (HD3e).
 - The ticket page gained tags, time entries, links with the rating, and merge and spam with a second click (HD3f).
 - Settings screens: teams with members, saved replies, and the list of rules with an on/off switch (HD3g).
+- The reports page calls the report operations through the typed client: the backend now declares their query parameters (types regenerated).
 - The API types are generated from the golden OpenAPI description of eolent-helpdesk-dotnet at `0.2.0-alpha.14`.
