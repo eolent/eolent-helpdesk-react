@@ -47,3 +47,12 @@ export type PortalMessageResponse = JsonBody<
 export type ArticleResponse = JsonBody<HelpdeskPaths["/api/v1/helpdesk/articles"]["get"]>["items"][number];
 /** Who may read an article. */
 export const articleVisibilities = ["internal", "signedIn", "public"] as const;
+
+/** A team: its default priority, business-hours calendar and members. */
+export type TeamResponse = JsonBody<HelpdeskPaths["/api/v1/helpdesk/teams"]["get"]>["items"][number];
+/** A saved reply: a named template of the CRM that agents insert into an answer. */
+export type SavedReplyResponse = JsonBody<
+  HelpdeskPaths["/api/v1/helpdesk/saved-replies"]["get"]
+>["items"][number];
+/** A trigger or time rule as the API shows it. */
+export type TriggerResponse = JsonBody<HelpdeskPaths["/api/v1/helpdesk/triggers"]["get"]>["items"][number];

@@ -73,6 +73,15 @@ The module does not render a page of its own. An Eolent application's web projec
 - `TicketTime` (function): The time entries of a ticket (`GET` and `POST .../time-entries`) with a form that logs minutes for today; `canChange` as above.
 - `TicketLinks` (function): The links of a ticket (`GET .../links`, read only) and its rating when the requester gave one (`GET .../rating`).
 - `TicketModeration` (function): Merge into another ticket by id (`Helpdesk.Tickets.Merge`) and mark as spam, each with a second click to confirm; `canMerge`, `canMarkSpam` and `onChanged` are its props.
+- `TeamsPage` (function): The teams (`/helpdesk/teams`, `Helpdesk.Teams`): create, edit name, default priority, calendar (country code) and time zone, switch active, and the members with add, remove and the away switch (`Helpdesk.Teams.Manage`). Opening hours are not edited yet.
+- `SavedRepliesPage` (function): The saved replies (`/helpdesk/replies`): create, rename, link another CRM template, switch active (`Helpdesk.Replies.Manage`).
+- `RulesPage` (function): The triggers and time rules (`/helpdesk/rules`, `Helpdesk.Rules.Manage`): event, state, the reason a rule was switched off, and switching one on or off. Conditions and actions are edited through the API.
+- `manageTeams` (value): The permission `Helpdesk.Teams.Manage`.
+- `manageReplies` (value): The permission `Helpdesk.Replies.Manage`.
+- `manageRules` (value): The permission `Helpdesk.Rules.Manage`.
+- `TeamResponse` (type): A team as the API shows it.
+- `SavedReplyResponse` (type): A saved reply.
+- `TriggerResponse` (type): A trigger or time rule.
 - `readTickets` (value): The permission `Helpdesk.Tickets.Read` of the inbox.
 - `ticketStatuses` (value): The six fixed status codes of a ticket.
 - `ticketPriorities` (value): The priority codes of a ticket.

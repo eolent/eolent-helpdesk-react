@@ -1,0 +1,502 @@
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { ifMatch } from "@eolent/api-client";
+import { Allowed } from "@eolent/core/react";
+import { ProblemAlert, RecordSection, useSearchState, useT } from "@eolent/shell";
+import { useChange, useResource } from "@eolent/shell/data";
+import { Fields, FormActions } from "@eolent/shell/forms";
+import type { FieldSpec, Values } from "@eolent/shell/forms";
+import { Badge, Button, EmptyState, Inline, Page, Spinner, Stack, Text } from "@eolent/ui";
+import { useClient } from "./client.tsx";
+import { ticketPriorities } from "./types.ts";
+import type { SavedReplyResponse, TeamResponse, TriggerResponse } from "./types.ts";
+
+/** The permission that manages teams. */
+export const manageTeams = "Helpdesk.Teams.Manage";
+/** The permission that manages saved replies. */
+export const manageReplies = "Helpdesk.Replies.Manage";
+/** The permission that manages triggers and time rules. */
+export const manageRules = "Helpdesk.Rules.Manage";
+
+const orNull = (value: string | undefined): string | null => {
+  const trimmed = (value ?? "").trim();
+  return trimmed === "" ? null : trimmed;
+};
+
+function useTeamSpecs(): readonly FieldSpec[] {
+  const t = useT();
+  return [
+    { name: "name", label: t("helpdesk.team.name"), required: true, maxLength: 100 },
+    {
+      name: "defaultPriority",
+      label: t("helpdesk.team.defaultPriority"),
+      type: "select",
+      options: ticketPriorities.map((priority) => ({
+        value: priority,
+        label: t(`helpdesk.priority.${priority}`),
+      })),
+    },
+    {
+      name: "calendar",
+      label: t("helpdesk.team.calendar"),
+      help: t("helpdesk.team.calendarHelp"),
+      maxLength: 10,
+    },
+    {
+      name: "timeZone",
+      label: t("helpdesk.team.timeZone"),
+      help: t("helpdesk.team.timeZoneHelp"),
+      maxLength: 64,
+    },
+  ];
+}
+
+/** The teams (`/helpdesk/teams`): create, rename, set the default priority, calendar and time zone, deactivate, and the members with their away switch. Opening hours are kept as the backend has them and are not edited here yet. */
+export function TeamsPage(): ReactNode {
+  const t = useT();
+  const client = useClient();
+  const [{ team }, setSearch] = useSearchState({ team: "" });
+  const [creating, setCreating] = useState(false);
+  const teams = useResource((signal) => client.get("/api/v1/helpdesk/teams", { signal }), [client]);
+  const specs = useTeamSpecs();
+  return (
+    <Page title={t("helpdesk.team.title")} gap="xl">
+      <Allowed permission={manageTeams}>
+        {creating ? (
+          <SimpleForm
+            prefix="team-new"
+            specs={specs}
+            submitLabel={t("helpdesk.create")}
+            onCancel={() => {
+              setCreating(false);
+            }}
+            send={(values, key) =>
+              client.post("/api/v1/helpdesk/teams", {
+                body: {
+                  name: (values.name ?? "").trim(),
+                  defaultPriority: orNull(values.defaultPriority),
+                  calendar: orNull(values.calendar),
+                  timeZone: orNull(values.timeZone),
+                  openingHours: null,
+                },
+                headers: { "Idempotency-Key": key },
+              })
+            }
+            onDone={(created) => {
+              setCreating(false);
+              teams.reload();
+              setSearch({ team: created.id });
+            }}
+          />
+        ) : (
+          <Button
+            onClick={() => {
+              setCreating(true);
+            }}
+          >
+            {t("helpdesk.team.new")}
+          </Button>
+        )}
+      </Allowed>
+      <ListState state={teams.result} none={t("helpdesk.team.none")}>
+        {(items) =>
+          items.map((item) => (
+            <Inline key={item.id}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setSearch({ team: item.id });
+                }}
+              >
+                {item.name}
+              </Button>
+              {item.active ? null : <Badge>{t("helpdesk.inactive")}</Badge>}
+              <Text tone="muted">{t("helpdesk.team.members", { count: item.members.length })}</Text>
+            </Inline>
+          ))
+        }
+      </ListState>
+      {team === "" ? null : (
+        <TeamView
+          key={team}
+          id={team}
+          onChanged={teams.reload}
+          onClose={() => {
+            setSearch({ team: "" });
+          }}
+        />
+      )}
+    </Page>
+  );
+}
+
+function TeamView(props: {
+  readonly id: string;
+  readonly onChanged: () => void;
+  readonly onClose: () => void;
+}): ReactNode {
+  const t = useT();
+  const client = useClient();
+  const specs = useTeamSpecs();
+  return (
+    <RecordSection<TeamResponse>
+      key={props.id}
+      load={(signal) => client.get("/api/v1/helpdesk/teams/{teamId}", { path: { teamId: props.id }, signal })}
+      title={(team) => team.name}
+      stateField="active"
+      fields={specs}
+      actions={[
+        {
+          id: "toggle-active",
+          label: t("helpdesk.toggleActive"),
+          permission: manageTeams,
+          success: null,
+          run: (team, key) =>
+            client.patch("/api/v1/helpdesk/teams/{teamId}", {
+              path: { teamId: team.id },
+              body: { active: !team.active },
+              headers: { "If-Match": ifMatch(team), "Idempotency-Key": key },
+            }),
+        },
+      ]}
+      update={{
+        permission: manageTeams,
+        save: (team, changes) =>
+          client.patch("/api/v1/helpdesk/teams/{teamId}", {
+            path: { teamId: team.id },
+            body: changes,
+            headers: { "If-Match": ifMatch(team) },
+          }),
+      }}
+      related={[
+        {
+          id: "members",
+          title: t("helpdesk.team.membersTitle"),
+          permission: "Helpdesk.Teams",
+          render: (team, changed) => <TeamMembers team={team} onChanged={changed} />,
+        },
+      ]}
+      onChanged={props.onChanged}
+      onClose={props.onClose}
+    />
+  );
+}
+
+function TeamMembers(props: { readonly team: TeamResponse; readonly onChanged: () => void }): ReactNode {
+  const t = useT();
+  const client = useClient();
+  const change = useChange();
+  const [userId, setUserId] = useState("");
+  return (
+    <Stack>
+      {props.team.members.length === 0 ? <Text tone="muted">{t("helpdesk.team.noMembers")}</Text> : null}
+      {props.team.members.map((member) => (
+        <Inline key={member.userId}>
+          <Text>{member.userId}</Text>
+          {member.away ? <Badge>{t("helpdesk.team.away")}</Badge> : null}
+          <Allowed permission={manageTeams}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={change.pending}
+              onClick={() => {
+                void change
+                  .run(() =>
+                    client.post("/api/v1/helpdesk/teams/{teamId}/members/{userId}/actions/set-away", {
+                      path: { teamId: props.team.id, userId: member.userId },
+                      body: { away: !member.away },
+                    }),
+                  )
+                  .then(props.onChanged);
+              }}
+            >
+              {member.away ? t("helpdesk.team.back") : t("helpdesk.team.setAway")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={change.pending}
+              onClick={() => {
+                void change
+                  .run(() =>
+                    client.delete("/api/v1/helpdesk/teams/{teamId}/members/{userId}", {
+                      path: { teamId: props.team.id, userId: member.userId },
+                    }),
+                  )
+                  .then(props.onChanged);
+              }}
+            >
+              {t("helpdesk.team.remove")}
+            </Button>
+          </Allowed>
+        </Inline>
+      ))}
+      <Allowed permission={manageTeams}>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (userId.trim() === "") {
+              return;
+            }
+            void change
+              .run(() =>
+                client.post("/api/v1/helpdesk/teams/{teamId}/members", {
+                  path: { teamId: props.team.id },
+                  body: { userId: userId.trim() },
+                }),
+              )
+              .then((added) => {
+                if (added !== undefined) {
+                  setUserId("");
+                  props.onChanged();
+                }
+              });
+          }}
+        >
+          <Inline>
+            <Fields
+              prefix="team-member"
+              specs={[{ name: "userId", label: t("helpdesk.team.memberId"), format: "guid" }]}
+              values={{ userId }}
+              errors={change.fields}
+              disabled={change.pending}
+              onChange={(_name, value) => {
+                setUserId(value);
+              }}
+            />
+            <Button type="submit" disabled={change.pending}>
+              {t("helpdesk.team.add")}
+            </Button>
+          </Inline>
+        </form>
+      </Allowed>
+      {change.problem === undefined ? null : <ProblemAlert problem={change.problem} />}
+    </Stack>
+  );
+}
+
+/** The saved replies (`/helpdesk/replies`): the named CRM templates agents answer with; create, rename, link another template and deactivate (`Helpdesk.Replies.Manage`). */
+export function SavedRepliesPage(): ReactNode {
+  const t = useT();
+  const client = useClient();
+  const [{ reply }, setSearch] = useSearchState({ reply: "" });
+  const [creating, setCreating] = useState(false);
+  const replies = useResource((signal) => client.get("/api/v1/helpdesk/saved-replies", { signal }), [client]);
+  const specs: readonly FieldSpec[] = [
+    { name: "name", label: t("helpdesk.reply.name"), required: true, maxLength: 100 },
+    { name: "crmTemplateId", label: t("helpdesk.reply.template"), format: "guid", required: true },
+  ];
+  return (
+    <Page title={t("helpdesk.reply.title")} gap="xl">
+      <Allowed permission={manageReplies}>
+        {creating ? (
+          <SimpleForm
+            prefix="reply-new"
+            specs={specs}
+            submitLabel={t("helpdesk.create")}
+            onCancel={() => {
+              setCreating(false);
+            }}
+            send={(values, key) =>
+              client.post("/api/v1/helpdesk/saved-replies", {
+                body: {
+                  name: (values.name ?? "").trim(),
+                  crmTemplateId: (values.crmTemplateId ?? "").trim(),
+                  teamId: null,
+                },
+                headers: { "Idempotency-Key": key },
+              })
+            }
+            onDone={(created) => {
+              setCreating(false);
+              replies.reload();
+              setSearch({ reply: created.id });
+            }}
+          />
+        ) : (
+          <Button
+            onClick={() => {
+              setCreating(true);
+            }}
+          >
+            {t("helpdesk.reply.new")}
+          </Button>
+        )}
+      </Allowed>
+      <ListState state={replies.result} none={t("helpdesk.reply.none")}>
+        {(items) =>
+          items.map((item) => (
+            <Inline key={item.id}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setSearch({ reply: item.id });
+                }}
+              >
+                {item.name}
+              </Button>
+              {item.active ? null : <Badge>{t("helpdesk.inactive")}</Badge>}
+            </Inline>
+          ))
+        }
+      </ListState>
+      {reply === "" ? null : (
+        <RecordSection<SavedReplyResponse>
+          key={reply}
+          load={(signal) =>
+            client.get("/api/v1/helpdesk/saved-replies/{replyId}", { path: { replyId: reply }, signal })
+          }
+          title={(item) => item.name}
+          stateField="active"
+          fields={specs}
+          actions={[
+            {
+              id: "toggle-active",
+              label: t("helpdesk.toggleActive"),
+              permission: manageReplies,
+              success: null,
+              run: (item, key) =>
+                client.patch("/api/v1/helpdesk/saved-replies/{replyId}", {
+                  path: { replyId: item.id },
+                  body: { active: !item.active },
+                  headers: { "If-Match": ifMatch(item), "Idempotency-Key": key },
+                }),
+            },
+          ]}
+          update={{
+            permission: manageReplies,
+            save: (item, changes) =>
+              client.patch("/api/v1/helpdesk/saved-replies/{replyId}", {
+                path: { replyId: item.id },
+                body: changes,
+                headers: { "If-Match": ifMatch(item) },
+              }),
+          }}
+          onChanged={replies.reload}
+          onClose={() => {
+            setSearch({ reply: "" });
+          }}
+        />
+      )}
+    </Page>
+  );
+}
+
+/** The triggers and time rules (`/helpdesk/rules`, `Helpdesk.Rules.Manage`): each with its event, order and state; a rule the engine switched off shows its reason, and a rule can be switched on or off. Conditions and actions are edited through the API for now. */
+export function RulesPage(): ReactNode {
+  const t = useT();
+  const client = useClient();
+  const change = useChange();
+  const rules = useResource((signal) => client.get("/api/v1/helpdesk/triggers", { signal }), [client]);
+  return (
+    <Page title={t("helpdesk.rules.title")} gap="xl">
+      <ListState state={rules.result} none={t("helpdesk.rules.none")}>
+        {(items: readonly TriggerResponse[]) =>
+          items.map((rule) => (
+            <Inline key={rule.id}>
+              <Text>{rule.name}</Text>
+              <Badge>{rule.event}</Badge>
+              <Badge>{rule.enabled ? t("helpdesk.rules.on") : t("helpdesk.rules.off")}</Badge>
+              {rule.disabledReason === null ? null : (
+                <Text tone="muted">{t("helpdesk.rules.reason", { reason: rule.disabledReason })}</Text>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={change.pending}
+                onClick={() => {
+                  void change
+                    .run((key) =>
+                      client.patch("/api/v1/helpdesk/triggers/{triggerId}", {
+                        path: { triggerId: rule.id },
+                        body: { enabled: !rule.enabled },
+                        headers: { "If-Match": ifMatch(rule), "Idempotency-Key": key },
+                      }),
+                    )
+                    .then(rules.reload);
+                }}
+              >
+                {rule.enabled ? t("helpdesk.rules.switchOff") : t("helpdesk.rules.switchOn")}
+              </Button>
+            </Inline>
+          ))
+        }
+      </ListState>
+      {change.problem === undefined ? null : <ProblemAlert problem={change.problem} />}
+    </Page>
+  );
+}
+
+function ListState<T>(props: {
+  readonly state:
+    | { readonly state: "loading" }
+    | { readonly state: "failed"; readonly problem: Parameters<typeof ProblemAlert>[0]["problem"] }
+    | { readonly state: "done"; readonly value: { readonly items: readonly T[] } };
+  readonly none: string;
+  readonly children: (items: readonly T[]) => ReactNode;
+}): ReactNode {
+  const t = useT();
+  const { state } = props;
+  if (state.state === "loading") {
+    return <Spinner label={t("helpdesk.loading")} />;
+  }
+  if (state.state === "failed") {
+    return <ProblemAlert problem={state.problem} />;
+  }
+  return state.value.items.length === 0 ? (
+    <EmptyState>{props.none}</EmptyState>
+  ) : (
+    <>{props.children(state.value.items)}</>
+  );
+}
+
+function SimpleForm<R extends { readonly id: string }>(props: {
+  readonly prefix: string;
+  readonly specs: readonly FieldSpec[];
+  readonly submitLabel: string;
+  readonly send: (values: Values, key: string) => Promise<R>;
+  readonly onDone: (created: R) => void;
+  readonly onCancel: () => void;
+}): ReactNode {
+  const t = useT();
+  const change = useChange();
+  const [values, setValues] = useState<Values>({});
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        void change
+          .run((key) => props.send(values, key), { create: true })
+          .then((created) => {
+            if (created !== undefined) {
+              props.onDone(created);
+            }
+          });
+      }}
+    >
+      <Stack>
+        <Fields
+          prefix={props.prefix}
+          specs={props.specs}
+          values={values}
+          errors={change.fields}
+          disabled={change.pending}
+          onChange={(name, value) => {
+            setValues({ ...values, [name]: value });
+          }}
+        />
+        {change.problem === undefined ? null : <ProblemAlert problem={change.problem} />}
+        <FormActions>
+          <Button variant="outline" disabled={change.pending} onClick={props.onCancel}>
+            {t("helpdesk.cancel")}
+          </Button>
+          <Button type="submit" disabled={change.pending}>
+            {props.submitLabel}
+          </Button>
+        </FormActions>
+      </Stack>
+    </form>
+  );
+}

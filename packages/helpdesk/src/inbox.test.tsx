@@ -5,6 +5,8 @@ import {
   KnowledgeBasePage,
   PortalPage,
   ReportsPage,
+  RulesPage,
+  TeamsPage,
   TicketDetail,
   TicketInboxPage,
   helpdeskModule,
@@ -85,6 +87,9 @@ describe("the module", () => {
       "/helpdesk/reports",
       "/helpdesk/portal",
       "/helpdesk/articles",
+      "/helpdesk/teams",
+      "/helpdesk/replies",
+      "/helpdesk/rules",
     ]);
     expect(module.routes?.[0]?.permission).toBe("Helpdesk.Tickets.Read");
   });
@@ -313,5 +318,73 @@ describe("the ticket page extras", () => {
     const time = fake.calls.find((call) => call.path.endsWith("/time-entries") && call.method === "POST");
     expect((time?.options?.body as { minutes: number }).minutes).toBe(15);
     expect(await screen.findByText(/Rated good/)).toBeTruthy();
+  });
+});
+
+describe("the settings screens", () => {
+  it("lists teams with their members and creates one", async () => {
+    const team = {
+      id: "66666666-6666-4666-8666-666666666666",
+      name: "Support",
+      defaultPriority: null,
+      calendar: null,
+      timeZone: null,
+      openingHours: {},
+      active: true,
+      version: "1",
+      createdAt: "2020-01-01T09:00:00Z",
+      members: [
+        { userId: "77777777-7777-4777-8777-777777777777", away: false, addedAt: "2020-01-01T09:00:00Z" },
+      ],
+    };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/teams": () => ({ items: [team] }),
+      "POST /api/v1/helpdesk/teams": () => ({ ...team, id: "88888888-8888-4888-8888-888888888888" }),
+      "GET /api/v1/helpdesk/teams/{teamId}": () => team,
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Teams", "Helpdesk.Teams.Manage"]}>
+        <TeamsPage />
+      </Wrapper>,
+    );
+    expect(await screen.findByText("Support")).toBeTruthy();
+    expect(screen.getByText("1 member")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "New team" }));
+    fireEvent.change(await screen.findByLabelText(/Name/), { target: { value: "Billing" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "POST")).toBe(true);
+    });
+    expect((fake.calls.find((call) => call.method === "POST")?.options?.body as { name: string }).name).toBe(
+      "Billing",
+    );
+  });
+
+  it("shows a rule switched off by the engine with its reason", async () => {
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/triggers": () => ({
+        items: [
+          {
+            id: "99999999-9999-4999-8999-999999999999",
+            name: "Escalate",
+            event: "time",
+            sortOrder: 1,
+            enabled: false,
+            disabledReason: "Helpdesk.Rules.Failed",
+            condition: {},
+            actions: [],
+            version: "1",
+            createdAt: "2020-01-01T09:00:00Z",
+          },
+        ],
+      }),
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Rules.Manage"]}>
+        <RulesPage />
+      </Wrapper>,
+    );
+    expect(await screen.findByText("Switched off: Helpdesk.Rules.Failed")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Switch on" })).toBeTruthy();
   });
 });

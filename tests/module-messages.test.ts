@@ -9,7 +9,7 @@ const modules = [
   {
     name: "helpdesk",
     messages: helpdeskMessages,
-    labels: 4,
+    labels: 7,
     dynamic: [
       "menu.inbox",
       ...["new", "open", "waitingForRequester", "waitingForThirdParty", "solved", "closed"].map(
