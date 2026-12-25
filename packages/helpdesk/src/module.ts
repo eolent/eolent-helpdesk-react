@@ -1,0 +1,28 @@
+import type { ComponentType } from "react";
+import type { ModuleRegistration } from "@eolent/core";
+import { TicketInboxPage } from "./inbox.tsx";
+
+/** The permission that opens the inbox. */
+export const readTickets = "Helpdesk.Tickets.Read";
+
+/**
+ * The frontend module of Helpdesk: a route and a menu entry per screen, with the permissions of the backend manifest (`Helpdesk.*`). Register it with `registry.register(helpdeskModule())`, give the shell a `HelpdeskClientProvider`,
+ * and register `helpdeskMessages` in the message catalog. The first screen is the ticket inbox; the ticket page, reports, portal and knowledge base follow.
+ */
+export function helpdeskModule(): ModuleRegistration<ComponentType> {
+  return {
+    name: "Helpdesk",
+    routes: [
+      { id: "helpdesk.inbox", path: "/helpdesk", component: TicketInboxPage, permission: readTickets },
+    ],
+    menu: [
+      {
+        id: "helpdesk.menu.inbox",
+        label: "helpdesk.menu.inbox",
+        route: "helpdesk.inbox",
+        order: 20,
+        permission: readTickets,
+      },
+    ],
+  };
+}

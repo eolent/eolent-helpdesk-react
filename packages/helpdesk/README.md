@@ -1,0 +1,63 @@
+# @eolent/helpdesk
+
+The screens of the Helpdesk module: the ticket inbox with its views. The ticket page, reports, the requester portal and the knowledge base follow. It is a frontend module for the Eolent shell: routes, menu entries, the permissions of the backend manifest, and texts in English and Czech.
+
+An add-on module of [Eolent](https://github.com/eolent/eolent), the open-source modular framework for multi-tenant business applications (hub ADR 0013). It is released from its own repository, together with the .NET module of the same name ([eolent-helpdesk-dotnet](https://github.com/eolent/eolent-helpdesk-dotnet)) and with the same version. It is built on the kit (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui`), which it takes as peer dependencies at the same minor version: `0.2.x` of this package works with a `0.2` kit and a `0.2` backend.
+
+```bash
+npm install @eolent/helpdesk
+```
+
+The backend needs the Helpdesk module (`Eolent.Helpdesk` on nuget.org).
+
+```tsx
+import {
+  createHelpdeskClient,
+  HelpdeskClientProvider,
+  helpdeskMessages,
+  helpdeskModule,
+} from "@eolent/helpdesk";
+
+const helpdeskClient = createHelpdeskClient({
+  baseUrl: "https://api.example.com",
+  getToken: () => session.getToken(),
+}); // the options of createClient of @eolent/api-client
+registry.register(helpdeskModule());
+catalog.register("helpdesk", helpdeskMessages);
+// <HelpdeskClientProvider client={helpdeskClient}> around the shell
+```
+
+## How it appears in an application
+
+The module does not render a page of its own. An Eolent application's web project draws one shell, `Shell` of `@eolent/shell`: the header, the menu, and the page of the current address. A frontend module hands the shell a description of its screens.
+
+1. **The backend has the module.** The application's host references `Eolent.Helpdesk` and adds the module, so the API serves its operations and its permissions exist.
+2. **Install the package** in the web project: `npm install @eolent/helpdesk` (the kit is already there).
+3. **Register it** in `src/modules/index.ts`: `registry.register(helpdeskModule())` and `catalog.register("helpdesk", helpdeskMessages)`.
+4. **Give it its client** in `src/App.tsx`: wrap the `<Shell>` in `<HelpdeskClientProvider client={createHelpdeskClient(options)}>`, with the same options (`baseUrl`, `getToken`) as the application's own client.
+
+## API
+
+### `@eolent/helpdesk`
+
+- `createHelpdeskClient` (function): Creates the client of a backend with the Helpdesk module; the options are those of `createClient` of `@eolent/api-client`.
+- `HelpdeskClient` (type): The typed client, generated from `openapi/helpdesk.v1.json`.
+- `HelpdeskComponents` (type): The schemas of the OpenAPI description.
+- `HelpdeskFilterableProperties` (type): The properties each list can be filtered by (`x-eolent-filterable`).
+- `HelpdeskSortableProperties` (type): The properties each list can be sorted by (`x-eolent-sortable`).
+- `HelpdeskOperations` (type): The operations of the OpenAPI description.
+- `HelpdeskPaths` (type): The paths of the OpenAPI description.
+- `HelpdeskClientProvider` (function): Gives the screens of the module the client of the backend, and optionally `personName` (reads a person's display name by id; without it people are shown by a short id) and `currentUserId` (the signed-in person in the module's terms).
+- `PersonNameReader` (type): The function a host gives as `personName`: `(id, signal) => Promise<string>`; each id is read once.
+- `MissingClientError` (class): Thrown when a screen is used without its `HelpdeskClientProvider`.
+- `useClient` (function): The client of the nearest provider.
+- `TicketInboxPage` (function): The ticket inbox: a filtered list of tickets (`GET /api/v1/helpdesk/tickets`, filters by status and priority, sorted by creation) or, when a view is chosen in the address (`?view=<id>`), the tickets of that view (`GET /api/v1/helpdesk/views/{viewId}/tickets`, the first page). Route `/helpdesk`, permission `Helpdesk.Tickets.Read`.
+- `readTickets` (value): The permission `Helpdesk.Tickets.Read` of the inbox.
+- `ticketStatuses` (value): The six fixed status codes of a ticket.
+- `ticketPriorities` (value): The priority codes of a ticket.
+- `TicketResponse` (type): A ticket as the API shows it.
+- `ViewResponse` (type): A view (a saved ticket filter) as the API shows it.
+- `helpdeskMessages` (value): The texts of the screens, English and Czech; every key starts with `helpdesk.`.
+- `helpdeskModule` (function): The frontend module for the registry of the shell: routes, menu entries and permissions.
+
+Licence: Apache-2.0.
