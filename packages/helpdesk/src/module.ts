@@ -3,6 +3,7 @@ import type { ModuleRegistration } from "@eolent/core";
 import { TicketInboxPage } from "./inbox.tsx";
 import { KnowledgeBasePage } from "./articles.tsx";
 import { PortalPage, requesterPermission } from "./portal.tsx";
+import { RulesPage, SavedRepliesPage, TeamsPage, manageRules } from "./settings.tsx";
 import { ReportsPage, readReports } from "./reports.tsx";
 
 /** The permission that opens the inbox. */
@@ -25,6 +26,14 @@ export function helpdeskModule(): ModuleRegistration<ComponentType> {
         permission: requesterPermission,
       },
       { id: "helpdesk.kb", path: "/helpdesk/articles", component: KnowledgeBasePage },
+      { id: "helpdesk.teams", path: "/helpdesk/teams", component: TeamsPage, permission: "Helpdesk.Teams" },
+      {
+        id: "helpdesk.replies",
+        path: "/helpdesk/replies",
+        component: SavedRepliesPage,
+        permission: readTickets,
+      },
+      { id: "helpdesk.rules", path: "/helpdesk/rules", component: RulesPage, permission: manageRules },
     ],
     menu: [
       {
@@ -49,6 +58,30 @@ export function helpdeskModule(): ModuleRegistration<ComponentType> {
         permission: requesterPermission,
       },
       { id: "helpdesk.menu.kb", label: "helpdesk.menu.kb", route: "helpdesk.kb", order: 22 },
+      {
+        id: "helpdesk.menu.teams",
+        label: "helpdesk.menu.teams",
+        route: "helpdesk.teams",
+        order: 60,
+        group: "administration",
+        permission: "Helpdesk.Teams",
+      },
+      {
+        id: "helpdesk.menu.replies",
+        label: "helpdesk.menu.replies",
+        route: "helpdesk.replies",
+        order: 61,
+        group: "administration",
+        permission: readTickets,
+      },
+      {
+        id: "helpdesk.menu.rules",
+        label: "helpdesk.menu.rules",
+        route: "helpdesk.rules",
+        order: 62,
+        group: "administration",
+        permission: manageRules,
+      },
     ],
   };
 }
