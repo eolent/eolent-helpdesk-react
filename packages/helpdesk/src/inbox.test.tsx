@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { PortalPage, ReportsPage, TicketDetail, TicketInboxPage, helpdeskModule } from "./index.ts";
+import {
+  KnowledgeBasePage,
+  PortalPage,
+  ReportsPage,
+  TicketDetail,
+  TicketInboxPage,
+  helpdeskModule,
+} from "./index.ts";
 import { Wrapper, fakeClient } from "./test-support.tsx";
 
 afterEach(cleanup);
@@ -77,6 +84,7 @@ describe("the module", () => {
       "/helpdesk",
       "/helpdesk/reports",
       "/helpdesk/portal",
+      "/helpdesk/articles",
     ]);
     expect(module.routes?.[0]?.permission).toBe("Helpdesk.Tickets.Read");
   });
@@ -221,5 +229,46 @@ describe("the portal", () => {
       "Still failing",
     );
     expect(screen.getByRole("button", { name: "Mark as solved" })).toBeTruthy();
+  });
+});
+
+describe("the knowledge base", () => {
+  it("lists articles and lets a reader say a published one helped", async () => {
+    const id = "55555555-5555-4555-8555-555555555555";
+    const article = {
+      id,
+      categoryId: null,
+      slug: "reset-password",
+      language: "en",
+      visibility: "public",
+      state: "published",
+      title: "Reset your password",
+      body: "Use the link on the sign-in page.",
+      publishedAt: "2020-01-01T09:00:00Z",
+      publishedBy: null,
+      hasDraftChanges: false,
+      views: 3,
+      helpfulYes: 1,
+      helpfulNo: 0,
+      version: "1",
+      createdAt: "2020-01-01T09:00:00Z",
+    };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/articles": () => ({ items: [article] }),
+      "GET /api/v1/helpdesk/articles/{articleId}": () => article,
+      "POST /api/v1/helpdesk/articles/{articleId}/actions/rate": () => ({}),
+    });
+    render(
+      <Wrapper client={fake.client} permissions={[]}>
+        <KnowledgeBasePage />
+      </Wrapper>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Reset your password" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Yes" }));
+    expect(await screen.findByText("Thank you for your answer.")).toBeTruthy();
+    expect(
+      (fake.calls.find((call) => call.method === "POST")?.options?.body as { helpful: boolean }).helpful,
+    ).toBe(true);
+    expect(screen.queryByRole("button", { name: "New article" })).toBeNull();
   });
 });

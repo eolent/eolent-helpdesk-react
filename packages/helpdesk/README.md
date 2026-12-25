@@ -65,6 +65,10 @@ The module does not render a page of its own. An Eolent application's web projec
 - `requesterPermission` (value): The permission `Helpdesk.Requester` of the portal.
 - `PortalTicketResponse` (type): A ticket as its requester sees it.
 - `PortalMessageResponse` (type): A public message of a portal ticket.
+- `KnowledgeBasePage` (function): The knowledge base (`GET /api/v1/helpdesk/articles`): the articles the caller may read; opening one (`?article=<id>`) shows it, with Was this helpful? for a published article (`actions/rate`). With `Helpdesk.Articles.Manage` it also creates articles and edits, publishes and unpublishes them (`If-Match`). Route `/helpdesk/articles`, no permission: the backend decides what each caller sees.
+- `manageArticles` (value): The permission `Helpdesk.Articles.Manage` of the editor.
+- `articleVisibilities` (value): The visibility codes of an article.
+- `ArticleResponse` (type): An article as the API shows it.
 - `readTickets` (value): The permission `Helpdesk.Tickets.Read` of the inbox.
 - `ticketStatuses` (value): The six fixed status codes of a ticket.
 - `ticketPriorities` (value): The priority codes of a ticket.
