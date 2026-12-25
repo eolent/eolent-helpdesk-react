@@ -15,6 +15,7 @@ const modules = [
       ...["new", "open", "waitingForRequester", "waitingForThirdParty", "solved", "closed"].map(
         (status) => `status.${status}`,
       ),
+      ...["in", "out", "note"].map((kind) => `message.${kind}`),
       ...["low", "normal", "high", "urgent"].map((priority) => `priority.${priority}`),
     ],
   },

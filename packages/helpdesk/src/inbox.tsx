@@ -2,11 +2,12 @@ import { useCallback, useMemo } from "react";
 import type { ReactNode } from "react";
 import { ListPage, RecordLink, pageParameters, useSearchState, useT } from "@eolent/shell";
 import { useResource } from "@eolent/shell/data";
-import { Badge, Select, Text } from "@eolent/ui";
+import { Badge, Select } from "@eolent/ui";
 import type { GridColumn } from "@eolent/ui";
 import type { HelpdeskSortableProperties } from "./api.ts";
 import { useClient } from "./client.tsx";
 import { useDateTime } from "./format.ts";
+import { TicketDetail } from "./ticket.tsx";
 import { ticketStatuses } from "./types.ts";
 import type { TicketResponse } from "./types.ts";
 
@@ -123,7 +124,7 @@ export function TicketInboxPage(): ReactNode {
           ))}
         </Select>
       }
-      detail={(id) => <Text>{id}</Text>}
+      detail={(id, close, page) => <TicketDetail id={id} onChanged={page.reload} onClose={close} />}
     />
   );
 }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { TicketInboxPage, helpdeskModule } from "./index.ts";
+import { TicketDetail, TicketInboxPage, helpdeskModule } from "./index.ts";
 import { Wrapper, fakeClient } from "./test-support.tsx";
 
 afterEach(cleanup);
@@ -75,5 +75,43 @@ describe("the module", () => {
     const module = helpdeskModule();
     expect(module.routes?.map((route) => route.path)).toEqual(["/helpdesk"]);
     expect(module.routes?.[0]?.permission).toBe("Helpdesk.Tickets.Read");
+  });
+});
+
+describe("the ticket page", () => {
+  it("shows the conversation and sends an answer", async () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const messages: Record<string, unknown>[] = [
+      {
+        id: "m1",
+        direction: "in",
+        visibility: "public",
+        authorKind: "requester",
+        authorId: null,
+        sentAt: "2020-01-01T09:00:00Z",
+        body: "Smoke everywhere",
+      },
+    ];
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/views": () => ({ items: [] }),
+      "GET /api/v1/helpdesk/tickets": () => page([ticket()]),
+      "GET /api/v1/helpdesk/tickets/{ticketId}": () => ticket(),
+      "GET /api/v1/helpdesk/tickets/{ticketId}/messages": () => ({ items: messages, nextCursor: null }),
+      "POST /api/v1/helpdesk/tickets/{ticketId}/messages": () => ({ id: "m2" }),
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Tickets.Read", "Helpdesk.Tickets.Reply"]}>
+        <TicketDetail id={id} onChanged={() => undefined} onClose={() => undefined} />
+      </Wrapper>,
+    );
+    expect(await screen.findByText("Smoke everywhere")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Answer to the requester/), { target: { value: "On our way" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send answer" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "POST")).toBe(true);
+    });
+    const post = fake.calls.find((call) => call.method === "POST");
+    expect((post?.options?.body as { body: string }).body).toBe("On our way");
+    expect(screen.queryByRole("button", { name: "Add note" })).toBeNull();
   });
 });
