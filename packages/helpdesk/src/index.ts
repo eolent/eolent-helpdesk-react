@@ -11,7 +11,18 @@ export { HelpdeskClientProvider, MissingClientError, useClient } from "./client.
 export type { PersonNameReader } from "./client.tsx";
 export { TicketInboxPage } from "./inbox.tsx";
 export { TicketDetail } from "./ticket.tsx";
+export { ReportsPage, readReports } from "./reports.tsx";
 export { helpdeskMessages } from "./messages.ts";
 export { helpdeskModule, readTickets } from "./module.ts";
 export { ticketPriorities, ticketStatuses } from "./types.ts";
-export type { MessageResponse, TicketResponse, ViewResponse } from "./types.ts";
+export type {
+  BacklogReport,
+  DueReport,
+  SatisfactionReport,
+  TimeReport,
+  TimesReport,
+  VolumeReport,
+  MessageResponse,
+  TicketResponse,
+  ViewResponse,
+} from "./types.ts";

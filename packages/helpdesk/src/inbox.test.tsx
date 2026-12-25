@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { TicketDetail, TicketInboxPage, helpdeskModule } from "./index.ts";
+import { ReportsPage, TicketDetail, TicketInboxPage, helpdeskModule } from "./index.ts";
 import { Wrapper, fakeClient } from "./test-support.tsx";
 
 afterEach(cleanup);
@@ -71,9 +71,9 @@ describe("the ticket inbox", () => {
 });
 
 describe("the module", () => {
-  it("registers the inbox behind the permission to read tickets", () => {
+  it("registers the inbox and the reports behind the permission to read tickets", () => {
     const module = helpdeskModule();
-    expect(module.routes?.map((route) => route.path)).toEqual(["/helpdesk"]);
+    expect(module.routes?.map((route) => route.path)).toEqual(["/helpdesk", "/helpdesk/reports"]);
     expect(module.routes?.[0]?.permission).toBe("Helpdesk.Tickets.Read");
   });
 });
@@ -113,5 +113,58 @@ describe("the ticket page", () => {
     const post = fake.calls.find((call) => call.method === "POST");
     expect((post?.options?.body as { body: string }).body).toBe("On our way");
     expect(screen.queryByRole("button", { name: "Add note" })).toBeNull();
+  });
+});
+
+describe("the reports page", () => {
+  it("reads every report for the range and shows the totals", async () => {
+    const empty = { truncated: false };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/reports/volume": () => ({ items: [], created: 7, solved: 5, ...empty }),
+      "GET /api/v1/helpdesk/reports/times": () => ({
+        firstResponse: { count: 1, median: 600, p90: 1200 },
+        firstResponseBusiness: { count: 0, median: null, p90: null },
+        resolution: { count: 1, median: 3600, p90: null },
+        resolutionBusiness: { count: 0, median: null, p90: null },
+        ...empty,
+      }),
+      "GET /api/v1/helpdesk/reports/due": () => ({
+        firstResponse: { met: 0, missed: 0, pending: 0 },
+        resolution: { met: 3, missed: 1, pending: 0 },
+        overdueFirstResponse: 0,
+        overdueResolution: 2,
+        ...empty,
+      }),
+      "GET /api/v1/helpdesk/reports/satisfaction": () => ({
+        good: 4,
+        bad: 1,
+        goodShare: 0.8,
+        comments: [],
+        ...empty,
+      }),
+      "GET /api/v1/helpdesk/reports/time": () => ({
+        minutes: 90,
+        billableMinutes: 30,
+        byUser: [],
+        byTeam: [],
+        byCompany: [],
+        ...empty,
+      }),
+      "GET /api/v1/helpdesk/reports/backlog": () => ({
+        days: [],
+        now: { at: "x", open: 12, byStatus: [], byTeam: [], byAge: [] },
+        ...empty,
+      }),
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Reports.Read"]}>
+        <ReportsPage />
+      </Wrapper>,
+    );
+    expect(await screen.findByText("7 tickets created, 5 solved.")).toBeTruthy();
+    expect(await screen.findByText("First response: median 10 min, 90th percentile 20 min.")).toBeTruthy();
+    expect(await screen.findByText("12 tickets are open now.")).toBeTruthy();
+    expect(fake.calls).toHaveLength(6);
+    expect((fake.calls[0]?.options?.query as { from: string }).from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
