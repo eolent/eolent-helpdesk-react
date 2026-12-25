@@ -20,3 +20,8 @@ export const ticketStatuses = [
 ] as const;
 /** The priorities a ticket can have. */
 export const ticketPriorities = ["low", "normal", "high", "urgent"] as const;
+
+/** A message of a ticket's conversation: a public answer or an internal note. */
+export type MessageResponse = JsonBody<
+  HelpdeskPaths["/api/v1/helpdesk/tickets/{ticketId}/messages"]["get"]
+>["items"][number];
