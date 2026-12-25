@@ -69,6 +69,10 @@ The module does not render a page of its own. An Eolent application's web projec
 - `manageArticles` (value): The permission `Helpdesk.Articles.Manage` of the editor.
 - `articleVisibilities` (value): The visibility codes of an article.
 - `ArticleResponse` (type): An article as the API shows it.
+- `TicketTags` (function): The tags of a ticket (`GET`, `POST` and `DELETE .../tags`): shown, added by a form, removed one by one; `canChange` says whether the caller may change them.
+- `TicketTime` (function): The time entries of a ticket (`GET` and `POST .../time-entries`) with a form that logs minutes for today; `canChange` as above.
+- `TicketLinks` (function): The links of a ticket (`GET .../links`, read only) and its rating when the requester gave one (`GET .../rating`).
+- `TicketModeration` (function): Merge into another ticket by id (`Helpdesk.Tickets.Merge`) and mark as spam, each with a second click to confirm; `canMerge`, `canMarkSpam` and `onChanged` are its props.
 - `readTickets` (value): The permission `Helpdesk.Tickets.Read` of the inbox.
 - `ticketStatuses` (value): The six fixed status codes of a ticket.
 - `ticketPriorities` (value): The priority codes of a ticket.

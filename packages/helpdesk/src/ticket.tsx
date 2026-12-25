@@ -1,13 +1,14 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { ifMatch } from "@eolent/api-client";
-import { Allowed } from "@eolent/core/react";
+import { Allowed, useAccess } from "@eolent/core/react";
 import { ProblemAlert, RecordSection, useT } from "@eolent/shell";
 import { useChange, useResource } from "@eolent/shell/data";
 import { Fields, FormActions } from "@eolent/shell/forms";
 import type { FieldSpec, Values } from "@eolent/shell/forms";
 import { Badge, Button, Spinner, Stack, Text } from "@eolent/ui";
 import { useClient } from "./client.tsx";
+import { TicketLinks, TicketModeration, TicketTags, TicketTime } from "./ticket-parts.tsx";
 import { useDateTime } from "./format.ts";
 import { ticketPriorities } from "./types.ts";
 import type { MessageResponse, TicketResponse, ticketStatuses } from "./types.ts";
@@ -72,6 +73,30 @@ export function TicketDetail(props: {
           title: t("helpdesk.conversation.title"),
           permission: "Helpdesk.Tickets.Read",
           render: (ticket, changed) => <Conversation ticket={ticket} onChanged={changed} />,
+        },
+        {
+          id: "tags",
+          title: t("helpdesk.tags.title"),
+          permission: "Helpdesk.Tickets.Read",
+          render: (ticket) => <AllowedTags ticket={ticket} />,
+        },
+        {
+          id: "time",
+          title: t("helpdesk.time.title"),
+          permission: "Helpdesk.Tickets.Read",
+          render: (ticket) => <AllowedTime ticket={ticket} />,
+        },
+        {
+          id: "links",
+          title: t("helpdesk.links.title"),
+          permission: "Helpdesk.Tickets.Read",
+          render: (ticket) => <TicketLinks ticket={ticket} />,
+        },
+        {
+          id: "moderation",
+          title: t("helpdesk.moderation.title"),
+          permission: "Helpdesk.Tickets.Update",
+          render: (ticket, changed) => <ModerationPart ticket={ticket} onChanged={changed} />,
         },
       ]}
       onChanged={props.onChanged}
@@ -219,5 +244,37 @@ function Composer(props: {
         </Stack>
       </form>
     </Allowed>
+  );
+}
+
+function useCan(permission: string): boolean {
+  return useAccess()?.has(permission) ?? false;
+}
+
+function AllowedTags(props: { readonly ticket: TicketResponse }): ReactNode {
+  return (
+    <TicketTags
+      ticket={props.ticket}
+      canChange={useCan("Helpdesk.Tickets.Update") && props.ticket.status !== "closed"}
+    />
+  );
+}
+
+function AllowedTime(props: { readonly ticket: TicketResponse }): ReactNode {
+  return (
+    <TicketTime
+      ticket={props.ticket}
+      canChange={useCan("Helpdesk.Tickets.Update") && props.ticket.status !== "closed"}
+    />
+  );
+}
+
+function ModerationPart(props: {
+  readonly ticket: TicketResponse;
+  readonly onChanged: () => void;
+}): ReactNode {
+  const canMerge = useCan("Helpdesk.Tickets.Merge");
+  return props.ticket.status === "closed" ? null : (
+    <TicketModeration ticket={props.ticket} canMerge={canMerge} canMarkSpam onChanged={props.onChanged} />
   );
 }

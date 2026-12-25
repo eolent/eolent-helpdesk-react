@@ -10,6 +10,7 @@ export type {
 export { HelpdeskClientProvider, MissingClientError, useClient } from "./client.tsx";
 export type { PersonNameReader } from "./client.tsx";
 export { TicketInboxPage } from "./inbox.tsx";
+export { TicketLinks, TicketModeration, TicketTags, TicketTime } from "./ticket-parts.tsx";
 export { TicketDetail } from "./ticket.tsx";
 export { KnowledgeBasePage, manageArticles } from "./articles.tsx";
 export { PortalPage, requesterPermission } from "./portal.tsx";

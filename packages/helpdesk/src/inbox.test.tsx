@@ -272,3 +272,46 @@ describe("the knowledge base", () => {
     expect(screen.queryByRole("button", { name: "New article" })).toBeNull();
   });
 });
+
+describe("the ticket page extras", () => {
+  it("adds a tag and logs time", async () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/tickets/{ticketId}": () => ticket(),
+      "GET /api/v1/helpdesk/tickets/{ticketId}/messages": () => ({ items: [], nextCursor: null }),
+      "GET /api/v1/helpdesk/tickets/{ticketId}/tags": () => ({ items: ["vip"] }),
+      "POST /api/v1/helpdesk/tickets/{ticketId}/tags": () => ({ items: ["vip", "billing"] }),
+      "GET /api/v1/helpdesk/tickets/{ticketId}/time-entries": () => ({ items: [] }),
+      "POST /api/v1/helpdesk/tickets/{ticketId}/time-entries": () => ({ id: "e1" }),
+      "GET /api/v1/helpdesk/tickets/{ticketId}/links": () => ({ items: [] }),
+      "GET /api/v1/helpdesk/tickets/{ticketId}/rating": () => ({
+        ticketId: id,
+        score: "good",
+        comment: null,
+        ratedAt: "2020-01-03T09:00:00Z",
+        requestSentAt: null,
+      }),
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Tickets.Read", "Helpdesk.Tickets.Update"]}>
+        <TicketDetail id={id} onChanged={() => undefined} onClose={() => undefined} />
+      </Wrapper>,
+    );
+    expect(await screen.findByText("vip")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/New tag/), { target: { value: "billing" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add tag" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "POST" && call.path.endsWith("/tags"))).toBe(true);
+    });
+    fireEvent.change(screen.getByLabelText(/Minutes/), { target: { value: "15" } });
+    fireEvent.click(screen.getByRole("button", { name: "Log time" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "POST" && call.path.endsWith("/time-entries"))).toBe(
+        true,
+      );
+    });
+    const time = fake.calls.find((call) => call.path.endsWith("/time-entries") && call.method === "POST");
+    expect((time?.options?.body as { minutes: number }).minutes).toBe(15);
+    expect(await screen.findByText(/Rated good/)).toBeTruthy();
+  });
+});
