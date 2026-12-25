@@ -3418,7 +3418,22 @@ export interface operations {
     };
     helpdeskReportsBacklog: {
         parameters: {
-            query?: never;
+            query: {
+                /** @description First day of the range, yyyy-MM-dd (UTC). */
+                from: string;
+                /** @description Last day of the range, yyyy-MM-dd (UTC), not before from. */
+                to: string;
+                /** @description Only tickets of this team (id). */
+                team?: string;
+                /** @description Only tickets of this assignee (user id). */
+                assignee?: string;
+                /** @description Only tickets of this category code. */
+                category?: string;
+                /** @description Only tickets that came through this channel. */
+                channel?: string;
+                /** @description Only tickets of this company (id). */
+                company?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3503,7 +3518,22 @@ export interface operations {
     };
     helpdeskReportsDue: {
         parameters: {
-            query?: never;
+            query: {
+                /** @description First day of the range, yyyy-MM-dd (UTC). */
+                from: string;
+                /** @description Last day of the range, yyyy-MM-dd (UTC), not before from. */
+                to: string;
+                /** @description Only tickets of this team (id). */
+                team?: string;
+                /** @description Only tickets of this assignee (user id). */
+                assignee?: string;
+                /** @description Only tickets of this category code. */
+                category?: string;
+                /** @description Only tickets that came through this channel. */
+                channel?: string;
+                /** @description Only tickets of this company (id). */
+                company?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3564,7 +3594,22 @@ export interface operations {
     };
     helpdeskReportsSatisfaction: {
         parameters: {
-            query?: never;
+            query: {
+                /** @description First day of the range, yyyy-MM-dd (UTC). */
+                from: string;
+                /** @description Last day of the range, yyyy-MM-dd (UTC), not before from. */
+                to: string;
+                /** @description Only tickets of this team (id). */
+                team?: string;
+                /** @description Only tickets of this assignee (user id). */
+                assignee?: string;
+                /** @description Only tickets of this category code. */
+                category?: string;
+                /** @description Only tickets that came through this channel. */
+                channel?: string;
+                /** @description Only tickets of this company (id). */
+                company?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3624,7 +3669,22 @@ export interface operations {
     };
     helpdeskReportsTime: {
         parameters: {
-            query?: never;
+            query: {
+                /** @description First day of the range, yyyy-MM-dd (UTC). */
+                from: string;
+                /** @description Last day of the range, yyyy-MM-dd (UTC), not before from. */
+                to: string;
+                /** @description Only tickets of this team (id). */
+                team?: string;
+                /** @description Only tickets of this assignee (user id). */
+                assignee?: string;
+                /** @description Only tickets of this category code. */
+                category?: string;
+                /** @description Only tickets that came through this channel. */
+                channel?: string;
+                /** @description Only tickets of this company (id). */
+                company?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3690,7 +3750,22 @@ export interface operations {
     };
     helpdeskReportsTimes: {
         parameters: {
-            query?: never;
+            query: {
+                /** @description First day of the range, yyyy-MM-dd (UTC). */
+                from: string;
+                /** @description Last day of the range, yyyy-MM-dd (UTC), not before from. */
+                to: string;
+                /** @description Only tickets of this team (id). */
+                team?: string;
+                /** @description Only tickets of this assignee (user id). */
+                assignee?: string;
+                /** @description Only tickets of this category code. */
+                category?: string;
+                /** @description Only tickets that came through this channel. */
+                channel?: string;
+                /** @description Only tickets of this company (id). */
+                company?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3759,7 +3834,22 @@ export interface operations {
     };
     helpdeskReportsVolume: {
         parameters: {
-            query?: never;
+            query: {
+                /** @description First day of the range, yyyy-MM-dd (UTC). */
+                from: string;
+                /** @description Last day of the range, yyyy-MM-dd (UTC), not before from. */
+                to: string;
+                /** @description Only tickets of this team (id). */
+                team?: string;
+                /** @description Only tickets of this assignee (user id). */
+                assignee?: string;
+                /** @description Only tickets of this category code. */
+                category?: string;
+                /** @description Only tickets that came through this channel. */
+                channel?: string;
+                /** @description Only tickets of this company (id). */
+                company?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

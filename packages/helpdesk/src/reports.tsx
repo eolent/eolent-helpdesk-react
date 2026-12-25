@@ -17,6 +17,7 @@ import {
   Stack,
   Text,
 } from "@eolent/ui";
+import type { HelpdeskClient } from "./api.ts";
 import { useClient } from "./client.tsx";
 import type {
   BacklogReport,
@@ -39,13 +40,25 @@ interface ReportOf {
   readonly backlog: BacklogReport;
 }
 
-// The report operations read `from`, `to` and the optional filters from the query but the description does not declare them (the generated option type has no `query`), so the call goes through this narrow shape.
-type QueryGet = (
-  path: string,
-  options: { readonly query: Readonly<Record<string, string>>; readonly signal: AbortSignal },
-) => Promise<unknown>;
-
 const day = (offset: number): string => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+
+interface Range {
+  readonly from: string;
+  readonly to: string;
+}
+type Loader<R> = (client: HelpdeskClient, range: Range, signal: AbortSignal) => Promise<R>;
+
+// One loader per report, each with its literal path, so the call is typed by the description.
+const loaders: { readonly [K in keyof ReportOf]: Loader<ReportOf[K]> } = {
+  volume: (client, range, signal) => client.get("/api/v1/helpdesk/reports/volume", { query: range, signal }),
+  times: (client, range, signal) => client.get("/api/v1/helpdesk/reports/times", { query: range, signal }),
+  due: (client, range, signal) => client.get("/api/v1/helpdesk/reports/due", { query: range, signal }),
+  satisfaction: (client, range, signal) =>
+    client.get("/api/v1/helpdesk/reports/satisfaction", { query: range, signal }),
+  time: (client, range, signal) => client.get("/api/v1/helpdesk/reports/time", { query: range, signal }),
+  backlog: (client, range, signal) =>
+    client.get("/api/v1/helpdesk/reports/backlog", { query: range, signal }),
+};
 
 function useReport<K extends keyof ReportOf>(
   name: K,
@@ -53,13 +66,7 @@ function useReport<K extends keyof ReportOf>(
   to: string,
 ): { readonly result: Loaded<ReportOf[K]> } {
   const client = useClient();
-  return useResource(
-    async (signal) => {
-      const get = client.get as unknown as QueryGet;
-      return (await get(`/api/v1/helpdesk/reports/${name}`, { query: { from, to }, signal })) as ReportOf[K];
-    },
-    [client, name, from, to],
-  );
+  return useResource((signal) => loaders[name](client, { from, to }, signal), [client, name, from, to]);
 }
 
 const minutesOf = (seconds: number | null): string =>
