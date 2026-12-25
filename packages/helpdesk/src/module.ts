@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { ModuleRegistration } from "@eolent/core";
 import { TicketInboxPage } from "./inbox.tsx";
+import { KnowledgeBasePage } from "./articles.tsx";
 import { PortalPage, requesterPermission } from "./portal.tsx";
 import { ReportsPage, readReports } from "./reports.tsx";
 
@@ -23,6 +24,7 @@ export function helpdeskModule(): ModuleRegistration<ComponentType> {
         component: PortalPage,
         permission: requesterPermission,
       },
+      { id: "helpdesk.kb", path: "/helpdesk/articles", component: KnowledgeBasePage },
     ],
     menu: [
       {
@@ -46,6 +48,7 @@ export function helpdeskModule(): ModuleRegistration<ComponentType> {
         order: 19,
         permission: requesterPermission,
       },
+      { id: "helpdesk.menu.kb", label: "helpdesk.menu.kb", route: "helpdesk.kb", order: 22 },
     ],
   };
 }

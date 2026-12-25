@@ -42,3 +42,8 @@ export type PortalTicketResponse = JsonBody<
 export type PortalMessageResponse = JsonBody<
   HelpdeskPaths["/api/v1/helpdesk/portal/tickets/{ticketId}/messages"]["get"]
 >["items"][number];
+
+/** An article of the knowledge base as the API shows it (the working copy for an editor, the published text for a reader). */
+export type ArticleResponse = JsonBody<HelpdeskPaths["/api/v1/helpdesk/articles"]["get"]>["items"][number];
+/** Who may read an article. */
+export const articleVisibilities = ["internal", "signedIn", "public"] as const;
