@@ -61,6 +61,10 @@ The module does not render a page of its own. An Eolent application's web projec
 - `SatisfactionReport` (type): The ratings report.
 - `TimeReport` (type): The time spent report.
 - `BacklogReport` (type): The backlog report.
+- `PortalPage` (function): The requester's portal: the caller's own tickets (`GET /api/v1/helpdesk/portal/tickets`), a form to open one, and the open ticket (`?ticket=<id>`) with its public messages, an answer form and Mark as solved (`If-Match`). It uses only the `Portal*` shapes. Route `/helpdesk/portal`, permission `Helpdesk.Requester`.
+- `requesterPermission` (value): The permission `Helpdesk.Requester` of the portal.
+- `PortalTicketResponse` (type): A ticket as its requester sees it.
+- `PortalMessageResponse` (type): A public message of a portal ticket.
 - `readTickets` (value): The permission `Helpdesk.Tickets.Read` of the inbox.
 - `ticketStatuses` (value): The six fixed status codes of a ticket.
 - `ticketPriorities` (value): The priority codes of a ticket.
