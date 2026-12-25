@@ -1,0 +1,22 @@
+import type { HelpdeskPaths } from "./api.ts";
+
+type JsonBody<Op> = Op extends { responses: { 200: { content: { "application/json": infer B } } } }
+  ? B
+  : never;
+
+/** A ticket as the API shows it in a list and on its page. */
+export type TicketResponse = JsonBody<HelpdeskPaths["/api/v1/helpdesk/tickets"]["get"]>["items"][number];
+/** A view: a saved ticket filter, built in or defined by the tenant. */
+export type ViewResponse = JsonBody<HelpdeskPaths["/api/v1/helpdesk/views"]["get"]>["items"][number];
+
+/** The six fixed status codes of a ticket, in the order of its life. */
+export const ticketStatuses = [
+  "new",
+  "open",
+  "waitingForRequester",
+  "waitingForThirdParty",
+  "solved",
+  "closed",
+] as const;
+/** The priorities a ticket can have. */
+export const ticketPriorities = ["low", "normal", "high", "urgent"] as const;

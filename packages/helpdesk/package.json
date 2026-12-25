@@ -1,0 +1,71 @@
+{
+  "name": "@eolent/helpdesk",
+  "version": "0.2.0-alpha.14",
+  "description": "The Helpdesk screens of Eolent: the ticket inbox with its views, the ticket page, reports and the requester portal, as a frontend module for the shell. An add-on module, released with eolent-helpdesk-dotnet.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eolent/eolent-helpdesk-react.git",
+    "directory": "packages/helpdesk"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "node ../../scripts/build-package.ts",
+    "generate": "node scripts/generate.ts",
+    "check:generated": "node scripts/generate.ts --check"
+  },
+  "peerDependencies": {
+    "@eolent/api-client": ">=0.2.0-alpha.6 <0.3.0",
+    "@eolent/core": ">=0.2.0-alpha.6 <0.3.0",
+    "@eolent/shell": ">=0.2.0-alpha.6 <0.3.0",
+    "@eolent/ui": ">=0.2.0-alpha.6 <0.3.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eolent/api-client": "0.2.0-alpha.15",
+    "@eolent/core": "0.2.0-alpha.15",
+    "@eolent/shell": "0.2.0-alpha.15",
+    "@eolent/ui": "0.2.0-alpha.15",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "29.1.1",
+    "openapi-typescript": "7.13.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "files": [
+    "dist",
+    "openapi/helpdesk.v1.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "keywords": [
+    "eolent",
+    "react",
+    "multi-tenant",
+    "helpdesk",
+    "ticketing"
+  ],
+  "homepage": "https://eolentislabs.com/eolent/",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
