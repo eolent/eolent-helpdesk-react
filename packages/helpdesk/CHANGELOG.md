@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.2.0-alpha.17
+
+**Upgrade from `0.2.0-alpha.14`** (the last release of this package; there were none at alpha.15 and alpha.16): raise `@eolent/helpdesk` together with the kit (`@eolent/*`) and the `Eolent.Helpdesk` backend to `0.2.0-alpha.17`. Everything below is new since `0.2.0-alpha.14`.
+
+- Built against the kit `0.2.0-alpha.17` (it was `0.2.0-alpha.15`); released with every kit release at the kit's version (hub ADR 0024).
+
 - First screen: the ticket inbox (`TicketInboxPage`, route `/helpdesk`) with the tickets of the tenant or of a chosen view, filters by status and priority, and English and Czech texts (HD3).
 - The ticket page (`TicketDetail`): facts, status moves, the conversation with the answer and note forms (HD3b).
 - The reports page (`ReportsPage`): volume, times, due times, satisfaction, time spent and the backlog now for a range of days (HD3c).
@@ -10,4 +16,4 @@
 - The ticket page gained tags, time entries, links with the rating, and merge and spam with a second click (HD3f).
 - Settings screens: teams with members, saved replies, and the list of rules with an on/off switch (HD3g).
 - The reports page calls the report operations through the typed client: the backend now declares their query parameters (types regenerated).
-- The API types are generated from the golden OpenAPI description of eolent-helpdesk-dotnet at `0.2.0-alpha.14`.
+- The API types are generated from the golden OpenAPI description of eolent-helpdesk-dotnet at `0.2.0-alpha.17`.
