@@ -506,9 +506,31 @@ export function RulesPage(): ReactNode {
   const t = useT();
   const client = useClient();
   const change = useChange();
+  const [creating, setCreating] = useState(false);
   const rules = useResource((signal) => client.get("/api/v1/helpdesk/triggers", { signal }), [client]);
   return (
     <Page title={t("helpdesk.rules.title")} gap="xl">
+      <Allowed permission={manageRules}>
+        {creating ? (
+          <NewRuleForm
+            onDone={() => {
+              setCreating(false);
+              rules.reload();
+            }}
+            onCancel={() => {
+              setCreating(false);
+            }}
+          />
+        ) : (
+          <Button
+            onClick={() => {
+              setCreating(true);
+            }}
+          >
+            {t("helpdesk.rules.new")}
+          </Button>
+        )}
+      </Allowed>
       <ListState state={rules.result} none={t("helpdesk.rules.none")}>
         {(items: readonly TriggerResponse[]) =>
           items.map((rule) => (
@@ -543,6 +565,104 @@ export function RulesPage(): ReactNode {
       </ListState>
       {change.problem === undefined ? null : <ProblemAlert problem={change.problem} />}
     </Page>
+  );
+}
+
+/** The events a rule made on this page can run on; the time-based rules need a time condition and are not made here. */
+export const ruleEvents = ["created", "changed", "supportMessage", "requesterMessage"] as const;
+
+/** What a rule can do, and the one parameter each takes in this form: the status, priority or category code, a team, a person, a tag, a note text or a saved reply. */
+export const ruleActionTypes = [
+  { type: "setStatus", parameter: "value" },
+  { type: "setPriority", parameter: "value" },
+  { type: "setCategory", parameter: "value" },
+  { type: "setTeam", parameter: "teamId" },
+  { type: "setAssignee", parameter: "userId" },
+  { type: "assignNext", parameter: "teamId" },
+  { type: "addTag", parameter: "label" },
+  { type: "removeTag", parameter: "label" },
+  { type: "addNote", parameter: "text" },
+  { type: "sendSavedReply", parameter: "savedReplyId" },
+] as const;
+
+/** A rule with a name, an event, the conditions people use most (priority, assigned or not, the subject contains, a tag) and one action; the backend checks the whole rule. */
+function NewRuleForm(props: { readonly onDone: () => void; readonly onCancel: () => void }): ReactNode {
+  const t = useT();
+  const client = useClient();
+  const specs: readonly FieldSpec[] = [
+    { name: "name", label: t("helpdesk.rules.name"), required: true, maxLength: 100 },
+    {
+      name: "event",
+      label: t("helpdesk.rules.event"),
+      type: "select",
+      required: true,
+      options: ruleEvents.map((event) => ({ value: event, label: t(`helpdesk.rules.event.${event}`) })),
+    },
+    {
+      name: "priority",
+      label: t("helpdesk.rules.ifPriority"),
+      type: "select",
+      options: ticketPriorities.map((priority) => ({
+        value: priority,
+        label: t(`helpdesk.priority.${priority}`),
+      })),
+    },
+    {
+      name: "assigned",
+      label: t("helpdesk.rules.ifAssigned"),
+      type: "select",
+      options: [
+        { value: "yes", label: t("helpdesk.rules.assigned.yes") },
+        { value: "no", label: t("helpdesk.rules.assigned.no") },
+      ],
+    },
+    { name: "subjectContains", label: t("helpdesk.rules.ifSubject"), maxLength: 100 },
+    { name: "tag", label: t("helpdesk.rules.ifTag"), maxLength: 50 },
+    {
+      name: "action",
+      label: t("helpdesk.rules.action"),
+      type: "select",
+      required: true,
+      options: ruleActionTypes.map((action) => ({
+        value: action.type,
+        label: t(`helpdesk.rules.action.${action.type}`),
+      })),
+    },
+    {
+      name: "parameter",
+      label: t("helpdesk.rules.parameter"),
+      help: t("helpdesk.rules.parameterHelp"),
+      required: true,
+    },
+  ];
+  return (
+    <SimpleForm
+      prefix="rule-new"
+      specs={specs}
+      submitLabel={t("helpdesk.create")}
+      onCancel={props.onCancel}
+      send={(values, key) => {
+        const action = ruleActionTypes.find((candidate) => candidate.type === values.action);
+        const condition = {
+          priority: orNull(values.priority) === null ? null : [(values.priority ?? "").trim()],
+          assigned: values.assigned === "yes" ? true : values.assigned === "no" ? false : null,
+          subjectContains: orNull(values.subjectContains),
+          tag: orNull(values.tag) === null ? null : [(values.tag ?? "").trim()],
+        };
+        return client.post("/api/v1/helpdesk/triggers", {
+          body: {
+            name: (values.name ?? "").trim(),
+            event: values.event ?? "",
+            condition,
+            actions: [
+              { type: action?.type ?? "", [action?.parameter ?? "value"]: (values.parameter ?? "").trim() },
+            ],
+          },
+          headers: { "Idempotency-Key": key },
+        });
+      }}
+      onDone={props.onDone}
+    />
   );
 }
 
