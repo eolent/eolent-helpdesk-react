@@ -18,5 +18,5 @@ The module does not render a page of its own. An Eolent application's web projec
 
 1. **The backend has the module.** The application's host references `Eolent.Helpdesk` and adds the module, so the API serves its operations and its permissions exist.
 2. **Install the package** in the web project: `npm install @eolent/helpdesk` (the kit is already there).
-3. **Register it** in `src/modules/index.ts`: `registry.register(helpdeskModule())` and `catalog.register("helpdesk", helpdeskMessages)`.
+3. **Register it** in `src/modules/index.ts`: `registry.register(helpdeskModule())` and `catalog.register("helpdesk", { ...helpdeskMessages, ...helpdeskLanguages })`.
 4. **Give it its client** in `src/App.tsx`: wrap the `<Shell>` in `<HelpdeskClientProvider client={createHelpdeskClient(options)}>`, with the same options (`baseUrl`, `getToken`) as the application's own client.
