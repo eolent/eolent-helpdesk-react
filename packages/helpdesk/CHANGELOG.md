@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `OptionsPage` (`/helpdesk/options`, `Helpdesk.Options.Manage`): the lists of a tenant (ticket categories, close reasons, status names): rename, deactivate and add values. Exports `OptionsPage`, `manageOptions`, `optionKinds`.
+
 - Knowledge base: the categories (`GET`/`POST /article-categories`) and, on an open article, its published versions (`GET /articles/{articleId}/versions`). Exports `ArticleCategories` and `ArticleVersions`.
 
 ## 0.2.0-alpha.17

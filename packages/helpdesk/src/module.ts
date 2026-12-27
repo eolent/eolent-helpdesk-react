@@ -4,6 +4,7 @@ import { TicketInboxPage } from "./inbox.tsx";
 import { KnowledgeBasePage } from "./articles.tsx";
 import { PortalPage, requesterPermission } from "./portal.tsx";
 import { RulesPage, SavedRepliesPage, TeamsPage, manageRules } from "./settings.tsx";
+import { OptionsPage, manageOptions } from "./options.tsx";
 import { ReportsPage, readReports } from "./reports.tsx";
 
 /** The permission that opens the inbox. */
@@ -34,6 +35,12 @@ export function helpdeskModule(): ModuleRegistration<ComponentType> {
         permission: readTickets,
       },
       { id: "helpdesk.rules", path: "/helpdesk/rules", component: RulesPage, permission: manageRules },
+      {
+        id: "helpdesk.options",
+        path: "/helpdesk/options",
+        component: OptionsPage,
+        permission: manageOptions,
+      },
     ],
     menu: [
       {
@@ -81,6 +88,14 @@ export function helpdeskModule(): ModuleRegistration<ComponentType> {
         order: 62,
         group: "administration",
         permission: manageRules,
+      },
+      {
+        id: "helpdesk.menu.options",
+        label: "helpdesk.menu.options",
+        route: "helpdesk.options",
+        order: 63,
+        group: "administration",
+        permission: manageOptions,
       },
     ],
   };

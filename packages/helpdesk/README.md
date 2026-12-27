@@ -78,6 +78,9 @@ The module does not render a page of its own. An Eolent application's web projec
 - `TeamsPage` (function): The teams (`/helpdesk/teams`, `Helpdesk.Teams`): create, edit name, default priority, calendar (country code) and time zone, switch active, and the members with add, remove and the away switch (`Helpdesk.Teams.Manage`). Opening hours are not edited yet.
 - `SavedRepliesPage` (function): The saved replies (`/helpdesk/replies`): create, rename, link another CRM template, switch active (`Helpdesk.Replies.Manage`).
 - `RulesPage` (function): The triggers and time rules (`/helpdesk/rules`, `Helpdesk.Rules.Manage`): event, state, the reason a rule was switched off, and switching one on or off. Conditions and actions are edited through the API.
+- `OptionsPage` (function): The lists of a tenant (`/helpdesk/options`, `Helpdesk.Options.Manage`, `?kind=`): ticket categories, close reasons and the names of the six statuses (`GET /options/{kind}`); renames a value, deactivates one (not a status) and adds one (`PATCH /option-values/{optionId}` with `If-Match`, `POST /options/{kind}`). Only the active values are listed.
+- `manageOptions` (const): the permission `Helpdesk.Options.Manage`.
+- `optionKinds` (const): the list kinds the page edits.
 - `manageTeams` (value): The permission `Helpdesk.Teams.Manage`.
 - `manageReplies` (value): The permission `Helpdesk.Replies.Manage`.
 - `manageRules` (value): The permission `Helpdesk.Rules.Manage`.
