@@ -25,7 +25,7 @@ export { ArticleCategories, ArticleVersions } from "./kb-extras.tsx";
 export { OptionsPage, manageOptions, optionKinds } from "./options.tsx";
 export { PortalPage, requesterPermission } from "./portal.tsx";
 export { ReportsPage, readReports } from "./reports.tsx";
-export { helpdeskMessages } from "./messages.ts";
+export { helpdeskLanguages, helpdeskMessages } from "./messages.ts";
 export { helpdeskModule, readTickets } from "./module.ts";
 export { articleVisibilities, ticketPriorities, ticketStatuses } from "./types.ts";
 export type {

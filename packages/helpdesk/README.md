@@ -23,7 +23,7 @@ const helpdeskClient = createHelpdeskClient({
   getToken: () => session.getToken(),
 }); // the options of createClient of @eolent/api-client
 registry.register(helpdeskModule());
-catalog.register("helpdesk", helpdeskMessages);
+catalog.register("helpdesk", { ...helpdeskLanguages, helpdeskMessages, ...helpdeskLanguages });
 // <HelpdeskClientProvider client={helpdeskClient}> around the shell
 ```
 
@@ -33,7 +33,7 @@ The module does not render a page of its own. An Eolent application's web projec
 
 1. **The backend has the module.** The application's host references `Eolent.Helpdesk` and adds the module, so the API serves its operations and its permissions exist.
 2. **Install the package** in the web project: `npm install @eolent/helpdesk` (the kit is already there).
-3. **Register it** in `src/modules/index.ts`: `registry.register(helpdeskModule())` and `catalog.register("helpdesk", helpdeskMessages)`.
+3. **Register it** in `src/modules/index.ts`: `registry.register(helpdeskModule())` and `catalog.register("helpdesk", { ...helpdeskMessages, ...helpdeskLanguages })`.
 4. **Give it its client** in `src/App.tsx`: wrap the `<Shell>` in `<HelpdeskClientProvider client={createHelpdeskClient(options)}>`, with the same options (`baseUrl`, `getToken`) as the application's own client.
 
 ## API
@@ -93,6 +93,7 @@ The module does not render a page of its own. An Eolent application's web projec
 - `TicketResponse` (type): A ticket as the API shows it.
 - `MessageResponse` (type): A message of a ticket: an answer or an internal note.
 - `ViewResponse` (type): A view (a saved ticket filter) as the API shows it.
+- `helpdeskLanguages` (value): The other languages of the Helpdesk screens, one lazy file each (German, Spanish, French, Italian, Brazilian Portuguese, Polish, Dutch, Slovak, Japanese, Simplified Chinese; machine drafts, unreviewed): register with `catalog.register("helpdesk", { ...helpdeskMessages, ...helpdeskLanguages })` and the catalog loads a language when the person chooses it. Needs `@eolent/shell` 0.2.0-alpha.16 or later.
 - `helpdeskMessages` (value): The texts of the screens, English and Czech; every key starts with `helpdesk.`.
 - `helpdeskModule` (function): The frontend module for the registry of the shell: routes, menu entries and permissions.
 
