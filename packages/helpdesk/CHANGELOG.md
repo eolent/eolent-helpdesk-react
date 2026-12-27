@@ -8,7 +8,7 @@
 
 ### Changed
 
-- The peer range of `@eolent/shell` is now `>=0.2.0-alpha.16 <0.3.0`: the first release with the language picker and lazy languages. Applications on `0.2.0-alpha.6` to `0.2.0-alpha.15` raise the kit first.
+- **Breaking:** the peer range of `@eolent/shell` is now `>=0.2.0-alpha.16 <0.3.0`: the first release with the language picker and lazy languages. **Breaking for applications on the kit `0.2.0-alpha.6` to `0.2.0-alpha.15`:** raise the kit to `0.2.0-alpha.16` or later first (this version needs it to install).
 
 - `OptionsPage` (`/helpdesk/options`, `Helpdesk.Options.Manage`): the lists of a tenant (ticket categories, close reasons, status names): rename, deactivate and add values. Exports `OptionsPage`, `manageOptions`, `optionKinds`.
 
