@@ -533,3 +533,46 @@ describe("the requester timeline", () => {
     expect(screen.queryByText("Requester timeline")).toBeNull();
   });
 });
+
+describe("the own away switch", () => {
+  it("lets a member without team management mark themselves away through the own endpoint", async () => {
+    const me = "77777777-7777-4777-8777-777777777777";
+    const team = {
+      id: "66666666-6666-4666-8666-666666666666",
+      name: "Support",
+      defaultPriority: null,
+      calendar: null,
+      timeZone: null,
+      openingHours: {},
+      active: true,
+      version: "1",
+      createdAt: "2020-01-01T09:00:00Z",
+      members: [
+        { userId: me, away: false, addedAt: "2020-01-01T09:00:00Z" },
+        { userId: "99999999-9999-4999-8999-999999999999", away: false, addedAt: "2020-01-01T09:00:00Z" },
+      ],
+    };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/teams": () => ({ items: [team] }),
+      "GET /api/v1/helpdesk/teams/{teamId}": () => team,
+      "POST /api/v1/helpdesk/teams/{teamId}/actions/set-my-away": () => ({ ...team.members[0], away: true }),
+    });
+    render(
+      <Wrapper
+        client={fake.client}
+        permissions={["Helpdesk.Teams", "Helpdesk.Tickets.Update"]}
+        currentUserId={me}
+      >
+        <TeamsPage />
+      </Wrapper>,
+    );
+    fireEvent.click(await screen.findByText("Support"));
+    fireEvent.click(await screen.findByRole("button", { name: "I am away" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.path.endsWith("/actions/set-my-away"))).toBe(true);
+    });
+    const call = fake.calls.find((c) => c.path.endsWith("/actions/set-my-away"));
+    expect((call?.options?.body as { away: boolean }).away).toBe(true);
+    expect(screen.queryByRole("button", { name: "Set away" })).toBeNull();
+  });
+});

@@ -7,7 +7,7 @@ import { useChange, useResource } from "@eolent/shell/data";
 import { Fields, FormActions } from "@eolent/shell/forms";
 import type { FieldSpec, Values } from "@eolent/shell/forms";
 import { Badge, Button, EmptyState, Inline, Page, Spinner, Stack, Text } from "@eolent/ui";
-import { useClient } from "./client.tsx";
+import { useClient, useCurrentUserId } from "./client.tsx";
 import { ticketPriorities } from "./types.ts";
 import type { SavedReplyResponse, TeamResponse, TriggerResponse } from "./types.ts";
 
@@ -186,6 +186,7 @@ function TeamMembers(props: { readonly team: TeamResponse; readonly onChanged: (
   const t = useT();
   const client = useClient();
   const change = useChange();
+  const currentUserId = useCurrentUserId();
   const [userId, setUserId] = useState("");
   return (
     <Stack>
@@ -194,24 +195,47 @@ function TeamMembers(props: { readonly team: TeamResponse; readonly onChanged: (
         <Inline key={member.userId}>
           <Text>{member.userId}</Text>
           {member.away ? <Badge>{t("helpdesk.team.away")}</Badge> : null}
+          {member.userId === currentUserId ? (
+            <Allowed permission="Helpdesk.Tickets.Update">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={change.pending}
+                onClick={() => {
+                  void change
+                    .run(() =>
+                      client.post("/api/v1/helpdesk/teams/{teamId}/actions/set-my-away", {
+                        path: { teamId: props.team.id },
+                        body: { away: !member.away },
+                      }),
+                    )
+                    .then(props.onChanged);
+                }}
+              >
+                {member.away ? t("helpdesk.team.backMine") : t("helpdesk.team.setAwayMine")}
+              </Button>
+            </Allowed>
+          ) : null}
           <Allowed permission={manageTeams}>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={change.pending}
-              onClick={() => {
-                void change
-                  .run(() =>
-                    client.post("/api/v1/helpdesk/teams/{teamId}/members/{userId}/actions/set-away", {
-                      path: { teamId: props.team.id, userId: member.userId },
-                      body: { away: !member.away },
-                    }),
-                  )
-                  .then(props.onChanged);
-              }}
-            >
-              {member.away ? t("helpdesk.team.back") : t("helpdesk.team.setAway")}
-            </Button>
+            {member.userId === currentUserId ? null : (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={change.pending}
+                onClick={() => {
+                  void change
+                    .run(() =>
+                      client.post("/api/v1/helpdesk/teams/{teamId}/members/{userId}/actions/set-away", {
+                        path: { teamId: props.team.id, userId: member.userId },
+                        body: { away: !member.away },
+                      }),
+                    )
+                    .then(props.onChanged);
+                }}
+              >
+                {member.away ? t("helpdesk.team.back") : t("helpdesk.team.setAway")}
+              </Button>
+            )}
             <Button
               variant="outline"
               size="sm"

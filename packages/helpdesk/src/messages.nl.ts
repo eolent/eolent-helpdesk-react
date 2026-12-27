@@ -62,6 +62,8 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.team.away": "Afwezig",
   "helpdesk.team.setAway": "Afwezig melden",
   "helpdesk.team.back": "Weer beschikbaar melden",
+  "helpdesk.team.setAwayMine": "Ik ben afwezig",
+  "helpdesk.team.backMine": "Ik ben terug",
   "helpdesk.reply.title": "Opgeslagen antwoorden",
   "helpdesk.reply.new": "Nieuw opgeslagen antwoord",
   "helpdesk.reply.none": "Nog geen opgeslagen antwoord.",

@@ -62,6 +62,8 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.team.away": "不在",
   "helpdesk.team.setAway": "不在にする",
   "helpdesk.team.back": "復帰にする",
+  "helpdesk.team.setAwayMine": "自分を不在にする",
+  "helpdesk.team.backMine": "自分を復帰にする",
   "helpdesk.reply.title": "定型返信",
   "helpdesk.reply.new": "新しい定型返信",
   "helpdesk.reply.none": "定型返信はまだありません。",

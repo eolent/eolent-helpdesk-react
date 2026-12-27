@@ -62,6 +62,8 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.team.away": "不在",
   "helpdesk.team.setAway": "设为不在",
   "helpdesk.team.back": "设为在岗",
+  "helpdesk.team.setAwayMine": "我不在",
+  "helpdesk.team.backMine": "我回来了",
   "helpdesk.reply.title": "已保存的回复",
   "helpdesk.reply.new": "新建已保存的回复",
   "helpdesk.reply.none": "尚无已保存的回复。",
