@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- The screens in German, Spanish, French, Italian, Brazilian Portuguese, Polish, Dutch, Slovak, Japanese and Simplified Chinese: lazy files exported as `helpdeskLanguages`, machine drafts that are unreviewed. Register `{ ...helpdeskMessages, ...helpdeskLanguages }` and the catalog loads a language when the person chooses it.
+
+### Changed
+
+- The peer range of `@eolent/shell` is now `>=0.2.0-alpha.16 <0.3.0`: the first release with the language picker and lazy languages. Applications on `0.2.0-alpha.6` to `0.2.0-alpha.15` raise the kit first.
+
 - `OptionsPage` (`/helpdesk/options`, `Helpdesk.Options.Manage`): the lists of a tenant (ticket categories, close reasons, status names): rename, deactivate and add values. Exports `OptionsPage`, `manageOptions`, `optionKinds`.
 
 - Knowledge base: the categories (`GET`/`POST /article-categories`) and, on an open article, its published versions (`GET /articles/{articleId}/versions`). Exports `ArticleCategories` and `ArticleVersions`.

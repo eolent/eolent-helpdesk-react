@@ -1,6 +1,6 @@
 import type { ModuleMessages } from "@eolent/shell/data";
 
-/** The texts of the Helpdesk screens, by culture; every key starts with `helpdesk.` (register them with `createMessageCatalog().register("helpdesk", helpdeskMessages)`). */
+/** The texts of the Helpdesk screens, by culture; every key starts with `helpdesk.` (register them with `createMessageCatalog().register("helpdesk", { ...helpdeskMessages, ...helpdeskLanguages })`). */
 export const helpdeskMessages: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   en: {
     "helpdesk.menu.inbox": "Tickets",

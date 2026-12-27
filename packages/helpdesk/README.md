@@ -23,7 +23,7 @@ const helpdeskClient = createHelpdeskClient({
   getToken: () => session.getToken(),
 }); // the options of createClient of @eolent/api-client
 registry.register(helpdeskModule());
-catalog.register("helpdesk", { ...helpdeskLanguages, helpdeskMessages, ...helpdeskLanguages });
+catalog.register("helpdesk", { ...helpdeskMessages, ...helpdeskLanguages });
 // <HelpdeskClientProvider client={helpdeskClient}> around the shell
 ```
 
