@@ -6,7 +6,7 @@ import { beforeAll } from "vitest";
 import type { ReactNode } from "react";
 import type { HelpdeskClient } from "./api.ts";
 import { HelpdeskClientProvider, helpdeskMessages } from "./index.ts";
-import type { PersonNameReader } from "./index.ts";
+import type { PersonNameReader, TimelineReader } from "./index.ts";
 
 /** jsdom has no `showModal` and `close` on a dialog: the stubs set the `open` attribute like a browser and fire the close event. */
 export function stubDialogs(): void {
@@ -73,6 +73,7 @@ export function Wrapper(props: {
   readonly culture?: string;
   readonly personName?: PersonNameReader;
   readonly currentUserId?: string;
+  readonly timeline?: TimelineReader;
   readonly children: ReactNode;
 }): ReactNode {
   const culture = props.culture ?? "en";
@@ -91,6 +92,7 @@ export function Wrapper(props: {
             client={props.client}
             personName={props.personName}
             currentUserId={props.currentUserId}
+            timeline={props.timeline}
           >
             {props.children}
           </HelpdeskClientProvider>

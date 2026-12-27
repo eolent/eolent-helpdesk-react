@@ -48,6 +48,8 @@ The module does not render a page of its own. An Eolent application's web projec
 - `HelpdeskOperations` (type): The operations of the OpenAPI description.
 - `HelpdeskPaths` (type): The paths of the OpenAPI description.
 - `HelpdeskClientProvider` (function): Gives the screens of the module the client of the backend, and optionally `personName` (reads a person's display name by id; without it people are shown by a short id) and `currentUserId` (the signed-in person in the module's terms).
+- `TimelineReader` (type): The function a host gives as `timeline` to `HelpdeskClientProvider`: `(record: { kind: "lead" | "person"; id }, signal) => Promise<readonly TimelineEntry[]>`, newest first; a host with the CRM answers it from `GET /api/v1/crm/timeline?filter[record]=<kind>:<id>`. Without it the ticket page has no timeline.
+- `TimelineEntry` (type): One line of that timeline: `id`, `at`, `kind` and `subject` (for a ticket message the ticket number and the direction, never the text).
 - `PersonNameReader` (type): The function a host gives as `personName`: `(id, signal) => Promise<string>`; each id is read once.
 - `MissingClientError` (class): Thrown when a screen is used without its `HelpdeskClientProvider`.
 - `useClient` (function): The client of the nearest provider.
@@ -73,6 +75,7 @@ The module does not render a page of its own. An Eolent application's web projec
 - `ArticleResponse` (type): An article as the API shows it.
 - `TicketTags` (function): The tags of a ticket (`GET`, `POST` and `DELETE .../tags`): shown, added by a form, removed one by one; `canChange` says whether the caller may change them.
 - `TicketTime` (function): The time entries of a ticket (`GET` and `POST .../time-entries`) with a form that logs minutes for today; `canChange` as above.
+- `RequesterTimeline` (function): The CRM timeline of a lead or person requester on the ticket page (`Crm.Activities.Read`), read through the host's `timeline` reader.
 - `TicketLinks` (function): The links of a ticket (`GET .../links`, read only) and its rating when the requester gave one (`GET .../rating`).
 - `TicketModeration` (function): Merge into another ticket by id (`Helpdesk.Tickets.Merge`) and mark as spam, each with a second click to confirm; `canMerge`, `canMarkSpam` and `onChanged` are its props.
 - `TeamsPage` (function): The teams (`/helpdesk/teams`, `Helpdesk.Teams`): create, edit name, default priority, calendar (country code) and time zone, switch active, and the members with add, remove and the away switch (`Helpdesk.Teams.Manage`). Opening hours are not edited yet.

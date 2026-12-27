@@ -86,6 +86,8 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.time.minutes": "Minúty",
   "helpdesk.time.note": "Poznámka",
   "helpdesk.time.add": "Zaznamenať čas",
+  "helpdesk.timeline.title": "História žiadateľa",
+  "helpdesk.timeline.none": "V histórii žiadateľa zatiaľ nič nie je.",
   "helpdesk.links.title": "Odkazy a hodnotenie",
   "helpdesk.links.none": "Žiadny odkaz.",
   "helpdesk.links.kind.related": "Súvisí s",

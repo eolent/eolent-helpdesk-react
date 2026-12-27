@@ -86,6 +86,8 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.time.minutes": "Minuti",
   "helpdesk.time.note": "Nota",
   "helpdesk.time.add": "Registra tempo",
+  "helpdesk.timeline.title": "Cronologia del richiedente",
+  "helpdesk.timeline.none": "Ancora nulla nella cronologia del richiedente.",
   "helpdesk.links.title": "Collegamenti e valutazione",
   "helpdesk.links.none": "Nessun collegamento.",
   "helpdesk.links.kind.related": "Correlato a",

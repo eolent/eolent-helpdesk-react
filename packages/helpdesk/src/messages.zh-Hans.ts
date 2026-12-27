@@ -86,6 +86,8 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.time.minutes": "分钟",
   "helpdesk.time.note": "备注",
   "helpdesk.time.add": "记录时间",
+  "helpdesk.timeline.title": "请求者时间线",
+  "helpdesk.timeline.none": "请求者的时间线上暂无内容。",
   "helpdesk.links.title": "链接与评分",
   "helpdesk.links.none": "没有链接。",
   "helpdesk.links.kind.related": "相关工单",
