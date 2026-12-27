@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.2.0-alpha.18
+
+**Upgrade from `0.2.0-alpha.17`:** raise `@eolent/helpdesk` to `0.2.0-alpha.18`, and use it with the backend `Eolent.Helpdesk` `0.2.0-alpha.18`. The package is built and tested against the kit `0.2.0-alpha.18` (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui`), one version for all of Eolent (hub ADR 0024); the peer ranges are as listed under Changed below.
+
 ### Added
 
 - The screens in German, Spanish, French, Italian, Brazilian Portuguese, Polish, Dutch, Slovak, Japanese and Simplified Chinese: lazy files exported as `helpdeskLanguages`, machine drafts that are unreviewed. Register `{ ...helpdeskMessages, ...helpdeskLanguages }` and the catalog loads a language when the person chooses it.
@@ -13,6 +17,10 @@
 - `OptionsPage` (`/helpdesk/options`, `Helpdesk.Options.Manage`): the lists of a tenant (ticket categories, close reasons, status names): rename, deactivate and add values. Exports `OptionsPage`, `manageOptions`, `optionKinds`.
 
 - Knowledge base: the categories (`GET`/`POST /article-categories`) and, on an open article, its published versions (`GET /articles/{articleId}/versions`). Exports `ArticleCategories` and `ArticleVersions`.
+
+### Other changes
+
+- Release workflow: an alpha goes to the npm dist-tag `latest` while no stable version of the package exists, as the kit's workflow does (a placeholder such as `0.0.0-reserve.0` is not stable).
 
 ## 0.2.0-alpha.17
 
