@@ -615,3 +615,32 @@ describe("the opening hours", () => {
     expect(body.openingHours).toEqual({ mon: ["09:00-17:00"], tue: ["09:00-12:00", "13:00-17:00"] });
   });
 });
+
+describe("a new rule", () => {
+  it("sends the name, event, the conditions that were filled in and one action with its parameter", async () => {
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/triggers": () => ({ items: [] }),
+      "POST /api/v1/helpdesk/triggers": () => ({ id: "99999999-9999-4999-8999-999999999999" }),
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Rules.Manage"]}>
+        <RulesPage />
+      </Wrapper>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "New rule" }));
+    fireEvent.change(await screen.findByLabelText(/Name/), { target: { value: "Tag invoices" } });
+    fireEvent.change(screen.getByLabelText(/Runs when/), { target: { value: "created" } });
+    fireEvent.change(screen.getByLabelText(/If the subject contains/), { target: { value: "invoice" } });
+    fireEvent.change(screen.getByLabelText(/Then/), { target: { value: "addTag" } });
+    fireEvent.change(screen.getByLabelText(/Value/), { target: { value: "billing" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "POST")).toBe(true);
+    });
+    const body = fake.calls.find((call) => call.method === "POST")?.options?.body as Record<string, unknown>;
+    expect(body.name).toBe("Tag invoices");
+    expect(body.event).toBe("created");
+    expect(body.condition).toEqual({ priority: null, assigned: null, subjectContains: "invoice", tag: null });
+    expect(body.actions).toEqual([{ type: "addTag", label: "billing" }]);
+  });
+});
