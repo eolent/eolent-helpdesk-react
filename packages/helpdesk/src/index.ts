@@ -22,6 +22,7 @@ export { TicketLinks, TicketModeration, TicketTags, TicketTime } from "./ticket-
 export { TicketDetail } from "./ticket.tsx";
 export { KnowledgeBasePage, manageArticles } from "./articles.tsx";
 export { ArticleCategories, ArticleVersions } from "./kb-extras.tsx";
+export { OptionsPage, manageOptions, optionKinds } from "./options.tsx";
 export { PortalPage, requesterPermission } from "./portal.tsx";
 export { ReportsPage, readReports } from "./reports.tsx";
 export { helpdeskMessages } from "./messages.ts";

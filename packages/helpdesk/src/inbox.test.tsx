@@ -5,6 +5,7 @@ import {
   KnowledgeBasePage,
   PortalPage,
   ReportsPage,
+  OptionsPage,
   RulesPage,
   TeamsPage,
   TicketDetail,
@@ -90,6 +91,7 @@ describe("the module", () => {
       "/helpdesk/teams",
       "/helpdesk/replies",
       "/helpdesk/rules",
+      "/helpdesk/options",
     ]);
     expect(module.routes?.[0]?.permission).toBe("Helpdesk.Tickets.Read");
   });
@@ -439,5 +441,44 @@ describe("the settings screens", () => {
     );
     expect(await screen.findByText("Switched off: Helpdesk.Rules.Failed")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Switch on" })).toBeTruthy();
+  });
+});
+
+describe("the lists", () => {
+  it("renames a value and adds one", async () => {
+    const option = {
+      id: "99999999-9999-4999-8999-999999999999",
+      kind: "category",
+      code: "billing",
+      names: { en: "Billing", cs: "Fakturace" },
+      position: 1,
+      active: true,
+      version: "1",
+    };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/options/{kind}": () => ({ items: [option] }),
+      "PATCH /api/v1/helpdesk/option-values/{optionId}": () => option,
+      "POST /api/v1/helpdesk/options/{kind}": () => option,
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Options.Manage"]}>
+        <OptionsPage />
+      </Wrapper>,
+    );
+    const field = await screen.findByLabelText("billing");
+    fireEvent.change(field, { target: { value: "Invoices" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save name" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "PATCH")).toBe(true);
+    });
+    const patch = fake.calls.find((call) => call.method === "PATCH")?.options?.body as {
+      names: Record<string, string>;
+    };
+    expect(patch.names).toEqual({ en: "Invoices", cs: "Fakturace" });
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Shipping" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "POST")).toBe(true);
+    });
   });
 });
