@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The opening hours of a team are edited on the team page (one line per weekday, `HH:mm-HH:mm` intervals separated by commas; `Helpdesk.Teams.Manage` saves, others read); the backend checks them.
+
 - A member marks themselves away or back on the team page (`POST .../teams/{teamId}/actions/set-my-away`, `Helpdesk.Tickets.Update`), without team management; the API description is the backend's with that operation.
 
 - The CRM timeline of the requester on the ticket page (`RequesterTimeline`): a host with the CRM gives `HelpdeskClientProvider` a `timeline` reader (types `TimelineReader`, `TimelineEntry`) and a person with `Crm.Activities.Read` sees what else happened with a lead or person requester; without a reader there is no section, and the package needs no CRM client of its own.

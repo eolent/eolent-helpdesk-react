@@ -51,7 +51,7 @@ function useTeamSpecs(): readonly FieldSpec[] {
   ];
 }
 
-/** The teams (`/helpdesk/teams`): create, rename, set the default priority, calendar and time zone, deactivate, and the members with their away switch. Opening hours are kept as the backend has them and are not edited here yet. */
+/** The teams (`/helpdesk/teams`): create, rename, set the default priority, calendar and time zone, deactivate, and the members with their away switch. The opening hours are edited on the team's page. */
 export function TeamsPage(): ReactNode {
   const t = useT();
   const client = useClient();
@@ -175,6 +175,12 @@ function TeamView(props: {
           permission: "Helpdesk.Teams",
           render: (team, changed) => <TeamMembers team={team} onChanged={changed} />,
         },
+        {
+          id: "hours",
+          title: t("helpdesk.team.hoursTitle"),
+          permission: "Helpdesk.Teams",
+          render: (team, changed) => <OpeningHoursEditor team={team} onChanged={changed} />,
+        },
       ]}
       onChanged={props.onChanged}
       onClose={props.onClose}
@@ -297,6 +303,94 @@ function TeamMembers(props: { readonly team: TeamResponse; readonly onChanged: (
       </Allowed>
       {change.problem === undefined ? null : <ProblemAlert problem={change.problem} />}
     </Stack>
+  );
+}
+
+const weekdays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+
+/** The intervals of one weekday as the person writes them: `09:00-12:00, 13:00-17:00`; an empty text is a day without hours. */
+function intervalsOf(text: string): string[] {
+  return text
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part !== "");
+}
+
+/** The opening hours of a team, one line per weekday (`HH:mm-HH:mm`, several intervals separated by commas); the backend checks them, and `Helpdesk.Teams.Manage` saves. Without hours the team's tickets are measured round the clock. */
+function OpeningHoursEditor(props: {
+  readonly team: TeamResponse;
+  readonly onChanged: () => void;
+}): ReactNode {
+  const t = useT();
+  const client = useClient();
+  const change = useChange();
+  const initial = (): Values =>
+    Object.fromEntries(weekdays.map((day) => [day, (props.team.openingHours[day] ?? []).join(", ")]));
+  const [values, setValues] = useState<Values>(initial);
+  const specs: readonly FieldSpec[] = weekdays.map((day) => ({
+    name: day,
+    label: t(`helpdesk.team.day.${day}`),
+    placeholder: "09:00-17:00",
+  }));
+  return (
+    <Allowed
+      permission={manageTeams}
+      fallback={
+        <Stack>
+          {weekdays.map((day) => (
+            <Text key={day}>
+              {t(`helpdesk.team.day.${day}`)}: {(props.team.openingHours[day] ?? []).join(", ")}
+            </Text>
+          ))}
+        </Stack>
+      }
+    >
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          const hours: Record<string, string[]> = {};
+          for (const day of weekdays) {
+            const list = intervalsOf(values[day] ?? "");
+            if (list.length > 0) {
+              hours[day] = list;
+            }
+          }
+          void change
+            .run(() =>
+              client.patch("/api/v1/helpdesk/teams/{teamId}", {
+                path: { teamId: props.team.id },
+                body: { openingHours: Object.keys(hours).length === 0 ? null : hours },
+                headers: { "If-Match": ifMatch(props.team) },
+              }),
+            )
+            .then((saved) => {
+              if (saved !== undefined) {
+                props.onChanged();
+              }
+            });
+        }}
+      >
+        <Stack>
+          <Fields
+            prefix="team-hours"
+            specs={specs}
+            values={values}
+            errors={change.fields}
+            disabled={change.pending}
+            onChange={(name, value) => {
+              setValues((current) => ({ ...current, [name]: value }));
+            }}
+          />
+          <FormActions>
+            <Button type="submit" disabled={change.pending}>
+              {t("helpdesk.team.hoursSave")}
+            </Button>
+          </FormActions>
+          {change.problem === undefined ? null : <ProblemAlert problem={change.problem} />}
+        </Stack>
+      </form>
+    </Allowed>
   );
 }
 

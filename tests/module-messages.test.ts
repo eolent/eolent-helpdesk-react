@@ -17,6 +17,7 @@ const modules = [
       ),
       ...["in", "out", "note"].map((kind) => `message.${kind}`),
       ...["related", "duplicateOf", "record", "mergedInto"].map((kind) => `links.kind.${kind}`),
+      ...["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((day) => `team.day.${day}`),
       ...["draft", "published"].map((state) => `kb.state.${state}`),
       ...["internal", "signedIn", "public"].map((visibility) => `kb.visibility.${visibility}`),
       ...["low", "normal", "high", "urgent"].map((priority) => `priority.${priority}`),

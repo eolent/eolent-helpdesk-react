@@ -576,3 +576,42 @@ describe("the own away switch", () => {
     expect(screen.queryByRole("button", { name: "Set away" })).toBeNull();
   });
 });
+
+describe("the opening hours", () => {
+  it("saves the hours a manager typed per weekday as intervals", async () => {
+    const team = {
+      id: "66666666-6666-4666-8666-666666666666",
+      name: "Support",
+      defaultPriority: null,
+      calendar: null,
+      timeZone: null,
+      openingHours: { mon: ["09:00-17:00"] },
+      active: true,
+      version: "1",
+      createdAt: "2020-01-01T09:00:00Z",
+      members: [],
+    };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/teams": () => ({ items: [team] }),
+      "GET /api/v1/helpdesk/teams/{teamId}": () => team,
+      "PATCH /api/v1/helpdesk/teams/{teamId}": () => team,
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Teams", "Helpdesk.Teams.Manage"]}>
+        <TeamsPage />
+      </Wrapper>,
+    );
+    fireEvent.click(await screen.findByText("Support"));
+    const tuesday = await screen.findByLabelText(/Tuesday/);
+    expect(screen.getByLabelText<HTMLInputElement>(/Monday/).value).toBe("09:00-17:00");
+    fireEvent.change(tuesday, { target: { value: "09:00-12:00, 13:00-17:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save opening hours" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "PATCH")).toBe(true);
+    });
+    const body = fake.calls.find((call) => call.method === "PATCH")?.options?.body as {
+      openingHours: Record<string, string[]>;
+    };
+    expect(body.openingHours).toEqual({ mon: ["09:00-17:00"], tue: ["09:00-12:00", "13:00-17:00"] });
+  });
+});
