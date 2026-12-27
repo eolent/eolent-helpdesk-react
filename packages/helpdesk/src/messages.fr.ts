@@ -62,6 +62,8 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.team.away": "Absent",
   "helpdesk.team.setAway": "Marquer comme absent",
   "helpdesk.team.back": "Marquer comme de retour",
+  "helpdesk.team.setAwayMine": "Je suis absent",
+  "helpdesk.team.backMine": "Je suis de retour",
   "helpdesk.reply.title": "Réponses enregistrées",
   "helpdesk.reply.new": "Nouvelle réponse enregistrée",
   "helpdesk.reply.none": "Aucune réponse enregistrée pour le moment.",

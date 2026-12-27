@@ -62,6 +62,8 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.team.away": "Neprítomný",
   "helpdesk.team.setAway": "Nastaviť ako neprítomného",
   "helpdesk.team.back": "Nastaviť ako prítomného",
+  "helpdesk.team.setAwayMine": "Som neprítomný",
+  "helpdesk.team.backMine": "Som späť",
   "helpdesk.reply.title": "Uložené odpovede",
   "helpdesk.reply.new": "Nová uložená odpoveď",
   "helpdesk.reply.none": "Zatiaľ žiadna uložená odpoveď.",
