@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Knowledge base: the categories (`GET`/`POST /article-categories`) and, on an open article, its published versions (`GET /articles/{articleId}/versions`). Exports `ArticleCategories` and `ArticleVersions`.
+
 ## 0.2.0-alpha.17
 
 **Upgrade from `0.2.0-alpha.14`** (the last release of this package; there were none at alpha.15 and alpha.16): raise `@eolent/helpdesk` together with the kit (`@eolent/*`) and the `Eolent.Helpdesk` backend to `0.2.0-alpha.17`. Everything below is new since `0.2.0-alpha.14`.

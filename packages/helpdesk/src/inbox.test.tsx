@@ -262,6 +262,8 @@ describe("the knowledge base", () => {
       "GET /api/v1/helpdesk/articles": () => ({ items: [article] }),
       "GET /api/v1/helpdesk/articles/{articleId}": () => article,
       "POST /api/v1/helpdesk/articles/{articleId}/actions/rate": () => ({}),
+      "GET /api/v1/helpdesk/article-categories": () => ({ items: [] }),
+      "GET /api/v1/helpdesk/articles/{articleId}/versions": () => ({ items: [] }),
     });
     render(
       <Wrapper client={fake.client} permissions={[]}>
@@ -275,6 +277,57 @@ describe("the knowledge base", () => {
       (fake.calls.find((call) => call.method === "POST")?.options?.body as { helpful: boolean }).helpful,
     ).toBe(true);
     expect(screen.queryByRole("button", { name: "New article" })).toBeNull();
+  });
+});
+
+describe("the knowledge base extras", () => {
+  it("lists the versions of an article and adds a category", async () => {
+    const id = "55555555-5555-4555-8555-555555555555";
+    const article = {
+      id,
+      categoryId: null,
+      slug: "a",
+      language: "en",
+      visibility: "public",
+      state: "published",
+      title: "Reset your password",
+      body: "Text",
+      publishedAt: "2020-01-01T09:00:00Z",
+      publishedBy: null,
+      hasDraftChanges: false,
+      views: 0,
+      helpfulYes: 0,
+      helpfulNo: 0,
+      version: "1",
+      createdAt: "2020-01-01T09:00:00Z",
+    };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/articles": () => ({ items: [article] }),
+      "GET /api/v1/helpdesk/articles/{articleId}": () => article,
+      "GET /api/v1/helpdesk/articles/{articleId}/versions": () => ({
+        items: [
+          { id: "v1", title: "First text", body: null, publishedAt: "2020-01-01T09:00:00Z", publishedBy: id },
+        ],
+      }),
+      "GET /api/v1/helpdesk/article-categories": () => ({ items: [] }),
+      "POST /api/v1/helpdesk/article-categories": () => ({ id: "c1" }),
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Articles.Manage"]}>
+        <KnowledgeBasePage />
+      </Wrapper>,
+    );
+    fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Billing" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add category" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "POST")).toBe(true);
+    });
+    const body = fake.calls.find((call) => call.method === "POST")?.options?.body as {
+      names: Record<string, string>;
+    };
+    expect(body.names.en).toBe("Billing");
+    fireEvent.click(await screen.findByRole("button", { name: "Reset your password" }));
+    expect(await screen.findByText("First text")).toBeTruthy();
   });
 });
 
