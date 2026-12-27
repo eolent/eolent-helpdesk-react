@@ -21,6 +21,7 @@ import {
   Text,
 } from "@eolent/ui";
 import { useClient } from "./client.tsx";
+import { ArticleCategories, ArticleVersions } from "./kb-extras.tsx";
 import { articleVisibilities } from "./types.ts";
 import type { ArticleResponse } from "./types.ts";
 
@@ -79,6 +80,7 @@ export function KnowledgeBasePage(): ReactNode {
             </Inline>
           ))
         : null}
+      <ArticleCategories />
       {article === "" ? null : (
         <ArticleView
           key={article}
@@ -236,6 +238,7 @@ function ArticleView(props: {
         onClose={props.onClose}
       />
       {current === undefined ? null : <Helpful article={current} />}
+      <ArticleVersions key={`v-${props.id}-${current?.version ?? ""}`} articleId={props.id} />
     </Stack>
   );
 }

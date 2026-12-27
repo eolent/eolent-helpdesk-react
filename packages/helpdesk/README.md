@@ -66,6 +66,8 @@ The module does not render a page of its own. An Eolent application's web projec
 - `PortalTicketResponse` (type): A ticket as its requester sees it.
 - `PortalMessageResponse` (type): A public message of a portal ticket.
 - `KnowledgeBasePage` (function): The knowledge base (`GET /api/v1/helpdesk/articles`): the articles the caller may read; opening one (`?article=<id>`) shows it, with Was this helpful? for a published article (`actions/rate`). With `Helpdesk.Articles.Manage` it also creates articles and edits, publishes and unpublishes them (`If-Match`). Route `/helpdesk/articles`, no permission: the backend decides what each caller sees.
+- `ArticleCategories` (function): The categories of the knowledge base (`GET /api/v1/helpdesk/article-categories`); with `Helpdesk.Articles.Manage` it adds one with its name in one language (`POST`). Shown on the knowledge base page.
+- `ArticleVersions` (function): The published versions of an article, newest first (`GET /api/v1/helpdesk/articles/{articleId}/versions`), for those with `Helpdesk.Articles.Manage`. Shown under an open article.
 - `manageArticles` (value): The permission `Helpdesk.Articles.Manage` of the editor.
 - `articleVisibilities` (value): The visibility codes of an article.
 - `ArticleResponse` (type): An article as the API shows it.
