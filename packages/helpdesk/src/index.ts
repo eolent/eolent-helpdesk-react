@@ -8,7 +8,7 @@ export type {
   HelpdeskPaths,
 } from "./api.ts";
 export { HelpdeskClientProvider, MissingClientError, useClient } from "./client.tsx";
-export type { PersonNameReader } from "./client.tsx";
+export type { PersonNameReader, TimelineEntry, TimelineReader } from "./client.tsx";
 export { TicketInboxPage } from "./inbox.tsx";
 export {
   RulesPage,
@@ -18,7 +18,7 @@ export {
   manageRules,
   manageTeams,
 } from "./settings.tsx";
-export { TicketLinks, TicketModeration, TicketTags, TicketTime } from "./ticket-parts.tsx";
+export { RequesterTimeline, TicketLinks, TicketModeration, TicketTags, TicketTime } from "./ticket-parts.tsx";
 export { TicketDetail } from "./ticket.tsx";
 export { KnowledgeBasePage, manageArticles } from "./articles.tsx";
 export { ArticleCategories, ArticleVersions } from "./kb-extras.tsx";

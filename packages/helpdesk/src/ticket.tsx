@@ -7,13 +7,13 @@ import { useChange, useResource } from "@eolent/shell/data";
 import { Fields, FormActions } from "@eolent/shell/forms";
 import type { FieldSpec, Values } from "@eolent/shell/forms";
 import { Badge, Button, Spinner, Stack, Text } from "@eolent/ui";
-import { useClient } from "./client.tsx";
-import { TicketLinks, TicketModeration, TicketTags, TicketTime } from "./ticket-parts.tsx";
+import { useClient, useTimelineReader } from "./client.tsx";
+import { RequesterTimeline, TicketLinks, TicketModeration, TicketTags, TicketTime } from "./ticket-parts.tsx";
 import { useDateTime } from "./format.ts";
 import { ticketPriorities } from "./types.ts";
 import type { MessageResponse, TicketResponse, ticketStatuses } from "./types.ts";
 
-/** The open ticket (`/helpdesk/<id>`): its facts (subject and priority editable), the moves between statuses and the conversation with the reply and note forms. The CRM timeline joins when the CRM is released. */
+/** The open ticket (`/helpdesk/<id>`): its facts (subject and priority editable), the moves between statuses and the conversation with the reply and note forms. The CRM timeline of a lead or person requester is shown when the host gave a `timeline` reader to the provider. */
 export function TicketDetail(props: {
   readonly id: string;
   readonly onChanged: () => void;
@@ -21,6 +21,7 @@ export function TicketDetail(props: {
 }): ReactNode {
   const t = useT();
   const client = useClient();
+  const timeline = useTimelineReader();
   const move = (target: (typeof ticketStatuses)[number]) => ({
     id: `status-${target}`,
     label: t("helpdesk.action.moveTo", { status: t(`helpdesk.status.${target}`) }),
@@ -92,6 +93,16 @@ export function TicketDetail(props: {
           permission: "Helpdesk.Tickets.Read",
           render: (ticket) => <TicketLinks ticket={ticket} />,
         },
+        ...(timeline === undefined
+          ? []
+          : [
+              {
+                id: "timeline",
+                title: t("helpdesk.timeline.title"),
+                permission: "Crm.Activities.Read",
+                render: (ticket: TicketResponse) => <RequesterTimeline ticket={ticket} />,
+              },
+            ]),
         {
           id: "moderation",
           title: t("helpdesk.moderation.title"),

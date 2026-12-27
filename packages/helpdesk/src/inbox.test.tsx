@@ -482,3 +482,54 @@ describe("the lists", () => {
     });
   });
 });
+
+describe("the requester timeline", () => {
+  const routes = {
+    "GET /api/v1/helpdesk/tickets/{ticketId}": () => ticket({ requesterKind: "person" }),
+    "GET /api/v1/helpdesk/tickets/{ticketId}/messages": () => ({ items: [], nextCursor: null }),
+    "GET /api/v1/helpdesk/tickets/{ticketId}/tags": () => ({ items: [] }),
+    "GET /api/v1/helpdesk/tickets/{ticketId}/time-entries": () => ({ items: [] }),
+    "GET /api/v1/helpdesk/tickets/{ticketId}/links": () => ({ items: [] }),
+    "GET /api/v1/helpdesk/tickets/{ticketId}/rating": () => {
+      throw new Error("no rating");
+    },
+  };
+
+  it("shows what the host's reader returns for a person requester, and nothing without a reader", async () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const asked: string[] = [];
+    const timeline = (record: { kind: string; id: string }): Promise<never[] | object[]> => {
+      asked.push(`${record.kind}:${record.id}`);
+      return Promise.resolve([
+        {
+          id: "a",
+          at: "2020-01-02T10:00:00Z",
+          kind: "ticket.message-out",
+          subject: "Ticket #41: answer sent",
+        },
+      ]);
+    };
+    const withReader = fakeClient(routes);
+    render(
+      <Wrapper
+        client={withReader.client}
+        permissions={["Helpdesk.Tickets.Read", "Crm.Activities.Read"]}
+        timeline={timeline as never}
+      >
+        <TicketDetail id={id} onChanged={() => undefined} onClose={() => undefined} />
+      </Wrapper>,
+    );
+    expect(await screen.findByText(/Ticket #41: answer sent/)).toBeTruthy();
+    expect(asked).toEqual(["person:22222222-2222-4222-8222-222222222222"]);
+    cleanup();
+
+    const without = fakeClient(routes);
+    render(
+      <Wrapper client={without.client} permissions={["Helpdesk.Tickets.Read", "Crm.Activities.Read"]}>
+        <TicketDetail id={id} onChanged={() => undefined} onClose={() => undefined} />
+      </Wrapper>,
+    );
+    expect(await screen.findByText(/#41 Printer is on fire/)).toBeTruthy();
+    expect(screen.queryByText("Requester timeline")).toBeNull();
+  });
+});

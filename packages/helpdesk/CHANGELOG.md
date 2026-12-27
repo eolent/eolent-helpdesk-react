@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The CRM timeline of the requester on the ticket page (`RequesterTimeline`): a host with the CRM gives `HelpdeskClientProvider` a `timeline` reader (types `TimelineReader`, `TimelineEntry`) and a person with `Crm.Activities.Read` sees what else happened with a lead or person requester; without a reader there is no section, and the package needs no CRM client of its own.
+
 ## 0.2.0-alpha.18
 
 **Upgrade from `0.2.0-alpha.17`:** raise `@eolent/helpdesk` to `0.2.0-alpha.18`, and use it with the backend `Eolent.Helpdesk` `0.2.0-alpha.18`. The package is built and tested against the kit `0.2.0-alpha.18` (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui`), one version for all of Eolent (hub ADR 0024); the peer ranges are as listed under Changed below.

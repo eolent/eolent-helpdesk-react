@@ -6,7 +6,7 @@ import { useChange, useResource } from "@eolent/shell/data";
 import { Fields, FormActions } from "@eolent/shell/forms";
 import type { FieldSpec, Values } from "@eolent/shell/forms";
 import { Badge, Button, Inline, Spinner, Stack, Text } from "@eolent/ui";
-import { useClient } from "./client.tsx";
+import { useClient, useTimelineReader } from "./client.tsx";
 import { useDateTime } from "./format.ts";
 import type { TicketResponse } from "./types.ts";
 
@@ -316,6 +316,37 @@ export function TicketModeration(props: {
         </Button>
       ) : null}
       {change.problem === undefined ? null : <ProblemAlert problem={change.problem} />}
+    </Stack>
+  );
+}
+
+/** The CRM timeline of the ticket's requester when the requester is a lead or a person and the host gave a reader: what else happened with this contact, newest first. */
+export function RequesterTimeline(props: { readonly ticket: TicketResponse }): ReactNode {
+  const t = useT();
+  const read = useTimelineReader();
+  const dateTime = useDateTime();
+  const { requesterKind, requesterId } = props.ticket;
+  const entries = useResource(
+    (signal) =>
+      read === undefined || (requesterKind !== "lead" && requesterKind !== "person")
+        ? Promise.resolve([])
+        : read({ kind: requesterKind, id: requesterId }, signal),
+    [read, requesterKind, requesterId],
+  );
+  if (entries.result.state === "loading") {
+    return <Spinner label={t("helpdesk.loading")} />;
+  }
+  if (entries.result.state === "failed") {
+    return <ProblemAlert problem={entries.result.problem} />;
+  }
+  return (
+    <Stack>
+      {entries.result.value.length === 0 ? <Text tone="muted">{t("helpdesk.timeline.none")}</Text> : null}
+      {entries.result.value.map((entry) => (
+        <Text key={entry.id}>
+          {dateTime(entry.at)} {entry.subject ?? entry.kind ?? ""}
+        </Text>
+      ))}
     </Stack>
   );
 }
