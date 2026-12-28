@@ -525,6 +525,54 @@ describe("the mailboxes page", () => {
       folders: [],
     });
   });
+
+  it("changes only what was edited, leaves the password out, and pauses with the version", async () => {
+    const mailbox = {
+      id: "88888888-8888-4888-8888-888888888888",
+      name: "Support",
+      host: "imap.example.test",
+      port: 993,
+      userName: "support@example.test",
+      folders: ["INBOX"],
+      status: "active",
+      passwordSetAt: "2020-01-01T09:00:00Z",
+      failureCount: 0,
+      failedAt: null,
+      lastPolledAt: null,
+      version: "1",
+      createdAt: "2020-01-01T09:00:00Z",
+      updatedAt: "2020-01-01T09:00:00Z",
+    };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/mailboxes": () => ({ items: [mailbox] }),
+      "GET /api/v1/helpdesk/mailboxes/{mailboxId}": () => mailbox,
+      "PATCH /api/v1/helpdesk/mailboxes/{mailboxId}": () => mailbox,
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Mailboxes.Manage"]}>
+        <MailboxesPage />
+      </Wrapper>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Support" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pause or switch on" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "PATCH")).toBe(true);
+    });
+    const toggle = fake.calls.find((call) => call.method === "PATCH");
+    expect(toggle?.options?.body).toEqual({ active: false });
+    expect(JSON.stringify(toggle?.options?.headers)).toContain("If-Match");
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: "Support EU" } });
+    fireEvent.change(screen.getByLabelText(/^Port/), { target: { value: "143" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(fake.calls.filter((call) => call.method === "PATCH").length).toBe(2);
+    });
+    expect(fake.calls.filter((call) => call.method === "PATCH")[1]?.options?.body).toEqual({
+      name: "Support EU",
+      port: 143,
+    });
+  });
 });
 
 describe("the lists", () => {

@@ -15,14 +15,18 @@ export const manageMailboxes = "Helpdesk.Mailboxes.Manage";
 
 const folderNames = (text: string | undefined): string[] =>
   (text ?? "")
-    .split(/[\n,]/)
+    .split(/\n/)
     .map((name) => name.trim())
     .filter((name) => name !== "");
 
 // A port that is not a whole number goes as null, and the backend refuses it.
 const portOf = (text: string | null | undefined): number | null => {
-  const port = Number.parseInt((text ?? "").trim(), 10);
-  return Number.isInteger(port) ? port : null;
+  const trimmed = (text ?? "").trim();
+  if (trimmed === "") {
+    return null;
+  }
+  // Only a whole number is a port; anything else goes as null, which the backend refuses as a missing port.
+  return /^\d+$/.test(trimmed) ? Number(trimmed) : null;
 };
 
 type Shown = MailboxResponse & { readonly hasPassword: boolean };
