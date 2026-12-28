@@ -808,7 +808,7 @@ export interface paths {
         /** The conversation of a ticket, oldest first, a page at a time (limit and cursor), with the public messages and the internal notes and the text of each. */
         get: operations["helpdeskTicketsMessages"];
         put?: never;
-        /** Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409. */
+        /** Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409, and so is an answer whose seenUntil (the ticket's lastMessageAt when the composer opened) is older than the last message: read it first (Helpdesk.Messages.Collision). */
         post: operations["helpdeskTicketsReply"];
         delete?: never;
         options?: never;
@@ -2727,7 +2727,10 @@ export interface operations {
     };
     helpdeskOptionsList: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Also return the deactivated values (true); by default only the active ones. */
+                includeInactive?: boolean;
+            };
             header?: never;
             path: {
                 kind: string;
@@ -6912,11 +6915,16 @@ export interface operations {
                     status?: string | null;
                     /** @default null */
                     cc?: string[] | null;
+                    /**
+                     * Format: date-time
+                     * @default null
+                     */
+                    seenUntil?: string | null;
                 };
             };
         };
         responses: {
-            /** @description Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409. */
+            /** @description Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409, and so is an answer whose seenUntil (the ticket's lastMessageAt when the composer opened) is older than the last message: read it first (Helpdesk.Messages.Collision). */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -6972,7 +6980,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409. */
+            /** @description Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409, and so is an answer whose seenUntil (the ticket's lastMessageAt when the composer opened) is older than the last message: read it first (Helpdesk.Messages.Collision). */
             409: {
                 headers: {
                     [name: string]: unknown;

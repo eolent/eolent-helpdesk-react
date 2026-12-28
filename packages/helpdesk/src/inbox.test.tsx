@@ -131,6 +131,8 @@ describe("the ticket page", () => {
     });
     const post = fake.calls.find((call) => call.method === "POST");
     expect((post?.options?.body as { body: string }).body).toBe("On our way");
+    // The answer says which message the agent had read last (PRD AS5).
+    expect((post?.options?.body as { seenUntil: string | null }).seenUntil).toBe("2020-01-01T09:00:00Z");
     expect(screen.queryByRole("button", { name: "Add note" })).toBeNull();
   });
 });
