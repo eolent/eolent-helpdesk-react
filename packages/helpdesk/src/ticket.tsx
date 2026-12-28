@@ -134,12 +134,8 @@ function Conversation(props: { readonly ticket: TicketResponse; readonly onChang
   }
   const items: readonly MessageResponse[] = messages.result.value.items;
   const closed = ticket.status === "closed";
-  // The time of the last message the agent has read: an answer written after a newer one arrived is refused (PRD AS5), and the list is read again.
-  const seenUntil = items.reduce<string | null>(
-    (latest, message) =>
-      latest === null || Date.parse(message.sentAt) > Date.parse(latest) ? message.sentAt : latest,
-    null,
-  );
+  // The ticket's last-message time as this page read it: an answer written after a newer message arrived is refused (PRD AS5), and the list is read again.
+  const seenUntil = ticket.lastMessageAt;
   return (
     <Stack>
       {items.length === 0 ? <Text tone="muted">{t("helpdesk.conversation.empty")}</Text> : null}

@@ -132,8 +132,37 @@ describe("the ticket page", () => {
     const post = fake.calls.find((call) => call.method === "POST");
     expect((post?.options?.body as { body: string }).body).toBe("On our way");
     // The answer says which message the agent had read last (PRD AS5).
-    expect((post?.options?.body as { seenUntil: string | null }).seenUntil).toBe("2020-01-01T09:00:00Z");
+    expect((post?.options?.body as { seenUntil: string | null }).seenUntil).toBe(ticket().lastMessageAt);
     expect(screen.queryByRole("button", { name: "Add note" })).toBeNull();
+  });
+});
+
+describe("the ticket page when an answer is refused", () => {
+  it("reads the conversation again and keeps the text", async () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/views": () => ({ items: [] }),
+      "GET /api/v1/helpdesk/tickets": () => page([ticket()]),
+      "GET /api/v1/helpdesk/tickets/{ticketId}": () => ticket(),
+      "GET /api/v1/helpdesk/tickets/{ticketId}/messages": () => ({ items: [], nextCursor: null }),
+      "POST /api/v1/helpdesk/tickets/{ticketId}/messages": () => {
+        throw new Error("collision");
+      },
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Tickets.Read", "Helpdesk.Tickets.Reply"]}>
+        <TicketDetail id={id} onChanged={() => undefined} onClose={() => undefined} />
+      </Wrapper>,
+    );
+    const box = await screen.findByLabelText(/Answer to the requester/);
+    fireEvent.change(box, { target: { value: "On our way" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send answer" }));
+    await waitFor(() => {
+      expect(
+        fake.calls.filter((call) => call.method === "GET" && call.path.endsWith("/messages")).length,
+      ).toBe(2);
+    });
+    expect(screen.getByLabelText<HTMLTextAreaElement>(/Answer to the requester/).value).toBe("On our way");
   });
 });
 
