@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.2.0-alpha.19
+
+**Upgrade from `0.2.0-alpha.18`:** raise `@eolent/helpdesk` to `0.2.0-alpha.19`, and use it with the backend `Eolent.Helpdesk` `0.2.0-alpha.19`. The package is built and tested against the kit `0.2.0-alpha.19` (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui`), one version for all of Eolent (hub ADR 0024); the peer ranges are unchanged.
+
+- Released with every kit release at the kit's version (hub ADR 0024). What changed in the package since `0.2.0-alpha.18` is listed below.
+
 - An answer on the ticket page sends the ticket's last-message time as the page read it (`seenUntil`); when another message arrived meanwhile the backend refuses with 409 (PRD AS5), the page shows the refusal, reads the conversation again and keeps the text. The API description is the backend's with `seenUntil`.
 
 - A new rule can be made on the rules page (`Helpdesk.Rules.Manage`): a name, an event (created, changed, a support answer, a requester message), the conditions used most (priority, assigned or not, the subject contains, a tag) and one action with its one parameter; the backend checks the whole rule. Time-based rules and rules with several actions are not made here yet.
@@ -11,6 +17,7 @@
 - A member marks themselves away or back on the team page (`POST .../teams/{teamId}/actions/set-my-away`, `Helpdesk.Tickets.Update`), without team management; the API description is the backend's with that operation.
 
 - The CRM timeline of the requester on the ticket page (`RequesterTimeline`): a host with the CRM gives `HelpdeskClientProvider` a `timeline` reader (types `TimelineReader`, `TimelineEntry`) and a person with `Crm.Activities.Read` sees what else happened with a lead or person requester; without a reader there is no section, and the package needs no CRM client of its own.
+- The lock file follows the kit's `0.2.0-alpha.19`. The published peer ranges of `@eolent/ui` and `@eolent/shell` are unchanged; only the lock's own record of the resolved peer set of `@eolent/ui` under `@eolent/shell` now includes `react-dom` (a detail of how pnpm writes the lock, as it already did for the package's own entry).
 
 ## 0.2.0-alpha.18
 
