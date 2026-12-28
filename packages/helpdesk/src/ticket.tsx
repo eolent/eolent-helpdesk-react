@@ -134,6 +134,8 @@ function Conversation(props: { readonly ticket: TicketResponse; readonly onChang
   }
   const items: readonly MessageResponse[] = messages.result.value.items;
   const closed = ticket.status === "closed";
+  // The ticket's last-message time as this page read it: an answer written after a newer message arrived is refused (PRD AS5), and the list is read again.
+  const seenUntil = ticket.lastMessageAt;
   return (
     <Stack>
       {items.length === 0 ? <Text tone="muted">{t("helpdesk.conversation.empty")}</Text> : null}
@@ -158,6 +160,12 @@ function Conversation(props: { readonly ticket: TicketResponse; readonly onChang
             ticket={ticket}
             kind="reply"
             permission="Helpdesk.Tickets.Reply"
+            seenUntil={seenUntil}
+            onRefused={() => {
+              // The ticket is read again too, so that the next try carries the new last-message time.
+              messages.reload();
+              props.onChanged();
+            }}
             onSent={() => {
               messages.reload();
               props.onChanged();
@@ -182,6 +190,8 @@ function Composer(props: {
   readonly ticket: TicketResponse;
   readonly kind: "reply" | "note";
   readonly permission: string;
+  readonly seenUntil?: string | null;
+  readonly onRefused?: () => void;
   readonly onSent: () => void;
 }): ReactNode {
   const t = useT();
@@ -214,7 +224,7 @@ function Composer(props: {
               props.kind === "reply"
                 ? client.post("/api/v1/helpdesk/tickets/{ticketId}/messages", {
                     path: { ticketId: ticket.id },
-                    body: { body, status: null, cc: null },
+                    body: { body, status: null, cc: null, seenUntil: props.seenUntil ?? null },
                     headers: { "Idempotency-Key": key },
                   })
                 : client.post("/api/v1/helpdesk/tickets/{ticketId}/notes", {
@@ -227,6 +237,8 @@ function Composer(props: {
               if (sent !== undefined) {
                 setValues({});
                 props.onSent();
+              } else {
+                props.onRefused?.();
               }
             });
         }}

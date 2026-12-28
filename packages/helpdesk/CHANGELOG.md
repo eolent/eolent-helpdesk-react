@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- An answer on the ticket page sends the ticket's last-message time as the page read it (`seenUntil`); when another message arrived meanwhile the backend refuses with 409 (PRD AS5), the page shows the refusal, reads the conversation again and keeps the text. The API description is the backend's with `seenUntil`.
+
 - A new rule can be made on the rules page (`Helpdesk.Rules.Manage`): a name, an event (created, changed, a support answer, a requester message), the conditions used most (priority, assigned or not, the subject contains, a tag) and one action with its one parameter; the backend checks the whole rule. Time-based rules and rules with several actions are not made here yet.
 
 - The opening hours of a team are edited on the team page (one line per weekday, `HH:mm-HH:mm` intervals separated by commas; `Helpdesk.Teams.Manage` saves, others read); the backend checks them.

@@ -3058,6 +3058,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Also return the deactivated values (true); by default only the active ones."
           }
         ],
         "responses": {
@@ -11369,7 +11377,7 @@
         "tags": [
           "helpdesk"
         ],
-        "summary": "Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409.",
+        "summary": "Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409, and so is an answer whose seenUntil (the ticket's lastMessageAt when the composer opened) is older than the last message: read it first (Helpdesk.Messages.Collision).",
         "x-eolent-permission": "Helpdesk.Tickets.Reply",
         "x-eolent-tenancy": "tenantScoped",
         "security": [
@@ -11427,6 +11435,14 @@
                       "type": "string"
                     },
                     "default": null
+                  },
+                  "seenUntil": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time",
+                    "default": null
                   }
                 },
                 "required": [
@@ -11438,7 +11454,7 @@
         },
         "responses": {
           "201": {
-            "description": "Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409.",
+            "description": "Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409, and so is an answer whose seenUntil (the ticket's lastMessageAt when the composer opened) is older than the last message: read it first (Helpdesk.Messages.Collision).",
             "content": {
               "application/json": {
                 "schema": {
@@ -11549,7 +11565,7 @@
             }
           },
           "409": {
-            "description": "Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409.",
+            "description": "Answer the requester with a public message. Unless the answer names a status, a new or open ticket moves to waitingForRequester. A closed ticket is refused with 409, and so is an answer whose seenUntil (the ticket's lastMessageAt when the composer opened) is older than the last message: read it first (Helpdesk.Messages.Collision).",
             "content": {
               "application/problem+json": {
                 "schema": {
