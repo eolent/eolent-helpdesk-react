@@ -208,6 +208,29 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.composer.note": "Interná poznámka",
   "helpdesk.composer.send.reply": "Odoslať odpoveď",
   "helpdesk.composer.send.note": "Pridať poznámku",
+  "helpdesk.menu.mailboxes": "Schránky",
+  "helpdesk.mailbox.title": "Schránky",
+  "helpdesk.mailbox.new": "Pridať schránku",
+  "helpdesk.mailbox.none":
+    "Zatiaľ žiadna schránka. Pošta na adresu podpory môže prichádzať aj cez webhook poskytovateľa pošty.",
+  "helpdesk.mailbox.name": "Názov",
+  "helpdesk.mailbox.host": "Server IMAP",
+  "helpdesk.mailbox.port": "Port",
+  "helpdesk.mailbox.userName": "Používateľské meno",
+  "helpdesk.mailbox.password": "Heslo",
+  "helpdesk.mailbox.folders": "Priečinky",
+  "helpdesk.mailbox.foldersHelp": "Jeden priečinok na riadok; bez zadania INBOX.",
+  "helpdesk.mailbox.resetNote":
+    "Nový server, meno alebo heslo spôsobí, že sa čítanie začne znova od konca každého priečinka: skôr došlá pošta sa neprečíta.",
+  "helpdesk.mailbox.status": "Stav",
+  "helpdesk.mailbox.status.active": "Aktívna",
+  "helpdesk.mailbox.status.paused": "Pozastavená",
+  "helpdesk.mailbox.status.failed": "Zlyhala",
+  "helpdesk.mailbox.lastPolled": "Naposledy prečítané",
+  "helpdesk.mailbox.toggle": "Pozastaviť alebo zapnúť",
+  "helpdesk.mailbox.remove": "Odobrať",
+  "helpdesk.mailbox.removeAsk": "Odobrať túto schránku?",
+  "helpdesk.mailbox.removeBody": "Schránka sa už nebude čítať. Požiadavky, ktoré z nej vznikli, zostanú.",
 };
 
 export default messages;

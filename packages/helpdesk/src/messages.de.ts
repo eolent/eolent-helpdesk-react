@@ -207,6 +207,30 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.composer.note": "Interne Notiz",
   "helpdesk.composer.send.reply": "Antwort senden",
   "helpdesk.composer.send.note": "Notiz hinzufügen",
+  "helpdesk.menu.mailboxes": "Postfächer",
+  "helpdesk.mailbox.title": "Postfächer",
+  "helpdesk.mailbox.new": "Postfach hinzufügen",
+  "helpdesk.mailbox.none":
+    "Noch kein Postfach. Mail an eine Support-Adresse kann auch über den Webhook des Mailanbieters eintreffen.",
+  "helpdesk.mailbox.name": "Name",
+  "helpdesk.mailbox.host": "IMAP-Server",
+  "helpdesk.mailbox.port": "Port",
+  "helpdesk.mailbox.userName": "Benutzername",
+  "helpdesk.mailbox.password": "Passwort",
+  "helpdesk.mailbox.folders": "Ordner",
+  "helpdesk.mailbox.foldersHelp": "Ein Ordner pro Zeile; leer bedeutet INBOX.",
+  "helpdesk.mailbox.resetNote":
+    "Bei neuem Server, Benutzernamen oder Passwort beginnt das Lesen am Ende jedes Ordners neu: früher eingegangene Mail wird nicht gelesen.",
+  "helpdesk.mailbox.status": "Zustand",
+  "helpdesk.mailbox.status.active": "Aktiv",
+  "helpdesk.mailbox.status.paused": "Pausiert",
+  "helpdesk.mailbox.status.failed": "Fehlgeschlagen",
+  "helpdesk.mailbox.lastPolled": "Zuletzt gelesen",
+  "helpdesk.mailbox.toggle": "Pausieren oder einschalten",
+  "helpdesk.mailbox.remove": "Entfernen",
+  "helpdesk.mailbox.removeAsk": "Dieses Postfach entfernen?",
+  "helpdesk.mailbox.removeBody":
+    "Das Postfach wird nicht mehr gelesen. Die daraus entstandenen Tickets bleiben.",
 };
 
 export default messages;

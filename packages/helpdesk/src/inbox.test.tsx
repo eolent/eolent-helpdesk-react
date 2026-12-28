@@ -5,6 +5,7 @@ import {
   KnowledgeBasePage,
   PortalPage,
   ReportsPage,
+  MailboxesPage,
   OptionsPage,
   RulesPage,
   TeamsPage,
@@ -91,6 +92,7 @@ describe("the module", () => {
       "/helpdesk/teams",
       "/helpdesk/replies",
       "/helpdesk/rules",
+      "/helpdesk/mailboxes",
       "/helpdesk/options",
     ]);
     expect(module.routes?.[0]?.permission).toBe("Helpdesk.Tickets.Read");
@@ -472,6 +474,104 @@ describe("the settings screens", () => {
     );
     expect(await screen.findByText("Switched off: Helpdesk.Rules.Failed")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Switch on" })).toBeTruthy();
+  });
+});
+
+describe("the mailboxes page", () => {
+  it("lists a mailbox with its state and adds one with the port the form starts with", async () => {
+    const mailbox = {
+      id: "88888888-8888-4888-8888-888888888888",
+      name: "Support",
+      host: "imap.example.test",
+      port: 993,
+      userName: "support@example.test",
+      folders: ["INBOX"],
+      status: "failed",
+      passwordSetAt: "2020-01-01T09:00:00Z",
+      failureCount: 5,
+      failedAt: null,
+      lastPolledAt: null,
+      version: "1",
+      createdAt: "2020-01-01T09:00:00Z",
+      updatedAt: "2020-01-01T09:00:00Z",
+    };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/mailboxes": () => ({ items: [mailbox] }),
+      "POST /api/v1/helpdesk/mailboxes": () => mailbox,
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Mailboxes.Manage"]}>
+        <MailboxesPage />
+      </Wrapper>,
+    );
+    expect(await screen.findByText("Support")).toBeTruthy();
+    expect(screen.getByText("Failed")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add a mailbox" }));
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: "Billing" } });
+    fireEvent.change(screen.getByLabelText(/^IMAP server/), { target: { value: "imap.example.test" } });
+    fireEvent.change(screen.getByLabelText(/^User name/), { target: { value: "billing@example.test" } });
+    fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "pw" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "POST")).toBe(true);
+    });
+    const post = fake.calls.find((call) => call.method === "POST");
+    expect(post?.options?.body).toEqual({
+      name: "Billing",
+      host: "imap.example.test",
+      port: 993,
+      userName: "billing@example.test",
+      password: "pw",
+      folders: [],
+    });
+  });
+
+  it("changes only what was edited, leaves the password out, and pauses with the version", async () => {
+    const mailbox = {
+      id: "88888888-8888-4888-8888-888888888888",
+      name: "Support",
+      host: "imap.example.test",
+      port: 993,
+      userName: "support@example.test",
+      folders: ["INBOX"],
+      status: "active",
+      passwordSetAt: "2020-01-01T09:00:00Z",
+      failureCount: 0,
+      failedAt: null,
+      lastPolledAt: null,
+      version: "1",
+      createdAt: "2020-01-01T09:00:00Z",
+      updatedAt: "2020-01-01T09:00:00Z",
+    };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/mailboxes": () => ({ items: [mailbox] }),
+      "GET /api/v1/helpdesk/mailboxes/{mailboxId}": () => mailbox,
+      "PATCH /api/v1/helpdesk/mailboxes/{mailboxId}": () => mailbox,
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Mailboxes.Manage"]}>
+        <MailboxesPage />
+      </Wrapper>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Support" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pause or switch on" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "PATCH")).toBe(true);
+    });
+    const toggle = fake.calls.find((call) => call.method === "PATCH");
+    expect(toggle?.options?.body).toEqual({ active: false });
+    expect(JSON.stringify(toggle?.options?.headers)).toContain("If-Match");
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: "Support EU" } });
+    fireEvent.change(screen.getByLabelText(/^Port/), { target: { value: "143" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(fake.calls.filter((call) => call.method === "PATCH").length).toBe(2);
+    });
+    expect(fake.calls.filter((call) => call.method === "PATCH")[1]?.options?.body).toEqual({
+      name: "Support EU",
+      port: 143,
+    });
   });
 });
 

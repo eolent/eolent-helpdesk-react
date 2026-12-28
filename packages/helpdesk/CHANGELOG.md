@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Mailboxes page (`/helpdesk/mailboxes`, `Helpdesk.Mailboxes.Manage`, in the administration menu): list, add, change, pause or switch on, and remove an IMAP mailbox that support mail is read from. The password is only written. The API description is the backend's with the mailbox operations.
+
 ## 0.2.0-alpha.19
 
 **Upgrade from `0.2.0-alpha.18`:** raise `@eolent/helpdesk` to `0.2.0-alpha.19`, and use it with the backend `Eolent.Helpdesk` `0.2.0-alpha.19`. The package is built and tested against the kit `0.2.0-alpha.19` (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui`), one version for all of Eolent (hub ADR 0024); the peer ranges are unchanged.

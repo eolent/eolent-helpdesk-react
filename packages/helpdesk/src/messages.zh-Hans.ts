@@ -207,6 +207,28 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.composer.note": "内部备注",
   "helpdesk.composer.send.reply": "发送回答",
   "helpdesk.composer.send.note": "添加备注",
+  "helpdesk.menu.mailboxes": "邮箱",
+  "helpdesk.mailbox.title": "邮箱",
+  "helpdesk.mailbox.new": "添加邮箱",
+  "helpdesk.mailbox.none": "还没有邮箱。发往支持地址的邮件也可以通过邮件服务商的 webhook 送达。",
+  "helpdesk.mailbox.name": "名称",
+  "helpdesk.mailbox.host": "IMAP 服务器",
+  "helpdesk.mailbox.port": "端口",
+  "helpdesk.mailbox.userName": "用户名",
+  "helpdesk.mailbox.password": "密码",
+  "helpdesk.mailbox.folders": "文件夹",
+  "helpdesk.mailbox.foldersHelp": "每行一个文件夹;留空表示 INBOX。",
+  "helpdesk.mailbox.resetNote":
+    "更换服务器、用户名或密码后,将从每个文件夹的末尾重新开始读取:之前到达的邮件不会被读取。",
+  "helpdesk.mailbox.status": "状态",
+  "helpdesk.mailbox.status.active": "正常",
+  "helpdesk.mailbox.status.paused": "已暂停",
+  "helpdesk.mailbox.status.failed": "失败",
+  "helpdesk.mailbox.lastPolled": "上次读取",
+  "helpdesk.mailbox.toggle": "暂停或启用",
+  "helpdesk.mailbox.remove": "移除",
+  "helpdesk.mailbox.removeAsk": "移除此邮箱?",
+  "helpdesk.mailbox.removeBody": "此邮箱将不再被读取。由它产生的工单会保留。",
 };
 
 export default messages;

@@ -209,6 +209,30 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.composer.note": "Notatka wewnętrzna",
   "helpdesk.composer.send.reply": "Wyślij odpowiedź",
   "helpdesk.composer.send.note": "Dodaj notatkę",
+  "helpdesk.menu.mailboxes": "Skrzynki",
+  "helpdesk.mailbox.title": "Skrzynki",
+  "helpdesk.mailbox.new": "Dodaj skrzynkę",
+  "helpdesk.mailbox.none":
+    "Brak skrzynek. Poczta na adres wsparcia może też przychodzić przez webhook dostawcy poczty.",
+  "helpdesk.mailbox.name": "Nazwa",
+  "helpdesk.mailbox.host": "Serwer IMAP",
+  "helpdesk.mailbox.port": "Port",
+  "helpdesk.mailbox.userName": "Nazwa użytkownika",
+  "helpdesk.mailbox.password": "Hasło",
+  "helpdesk.mailbox.folders": "Foldery",
+  "helpdesk.mailbox.foldersHelp": "Jeden folder w wierszu; puste oznacza INBOX.",
+  "helpdesk.mailbox.resetNote":
+    "Nowy serwer, nazwa użytkownika lub hasło sprawia, że czytanie zaczyna się od końca każdego folderu: wcześniej odebrana poczta nie jest czytana.",
+  "helpdesk.mailbox.status": "Stan",
+  "helpdesk.mailbox.status.active": "Aktywna",
+  "helpdesk.mailbox.status.paused": "Wstrzymana",
+  "helpdesk.mailbox.status.failed": "Błąd",
+  "helpdesk.mailbox.lastPolled": "Ostatnio odczytano",
+  "helpdesk.mailbox.toggle": "Wstrzymaj lub włącz",
+  "helpdesk.mailbox.remove": "Usuń",
+  "helpdesk.mailbox.removeAsk": "Usunąć tę skrzynkę?",
+  "helpdesk.mailbox.removeBody":
+    "Skrzynka nie będzie już czytana. Zgłoszenia, które z niej powstały, zostają.",
 };
 
 export default messages;

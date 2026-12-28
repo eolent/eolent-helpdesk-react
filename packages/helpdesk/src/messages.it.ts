@@ -207,6 +207,29 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.composer.note": "Nota interna",
   "helpdesk.composer.send.reply": "Invia risposta",
   "helpdesk.composer.send.note": "Aggiungi nota",
+  "helpdesk.menu.mailboxes": "Caselle",
+  "helpdesk.mailbox.title": "Caselle",
+  "helpdesk.mailbox.new": "Aggiungi una casella",
+  "helpdesk.mailbox.none":
+    "Ancora nessuna casella. La posta verso un indirizzo di supporto può arrivare anche tramite il webhook del provider di posta.",
+  "helpdesk.mailbox.name": "Nome",
+  "helpdesk.mailbox.host": "Server IMAP",
+  "helpdesk.mailbox.port": "Porta",
+  "helpdesk.mailbox.userName": "Nome utente",
+  "helpdesk.mailbox.password": "Password",
+  "helpdesk.mailbox.folders": "Cartelle",
+  "helpdesk.mailbox.foldersHelp": "Una cartella per riga; INBOX se vuoto.",
+  "helpdesk.mailbox.resetNote":
+    "Un nuovo server, nome utente o password fa ripartire la lettura dalla fine di ogni cartella: la posta arrivata prima non viene letta.",
+  "helpdesk.mailbox.status": "Stato",
+  "helpdesk.mailbox.status.active": "Attiva",
+  "helpdesk.mailbox.status.paused": "In pausa",
+  "helpdesk.mailbox.status.failed": "Non riuscita",
+  "helpdesk.mailbox.lastPolled": "Ultima lettura",
+  "helpdesk.mailbox.toggle": "Metti in pausa o attiva",
+  "helpdesk.mailbox.remove": "Rimuovi",
+  "helpdesk.mailbox.removeAsk": "Rimuovere questa casella?",
+  "helpdesk.mailbox.removeBody": "La casella non viene più letta. I ticket che ne derivano restano.",
 };
 
 export default messages;
