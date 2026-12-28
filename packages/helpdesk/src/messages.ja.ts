@@ -207,6 +207,30 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.composer.note": "社内メモ",
   "helpdesk.composer.send.reply": "返信を送信",
   "helpdesk.composer.send.note": "メモを追加",
+  "helpdesk.menu.mailboxes": "メールボックス",
+  "helpdesk.mailbox.title": "メールボックス",
+  "helpdesk.mailbox.new": "メールボックスを追加",
+  "helpdesk.mailbox.none":
+    "メールボックスはまだありません。サポート宛のメールはメールプロバイダーのウェブフック経由でも届きます。",
+  "helpdesk.mailbox.name": "名前",
+  "helpdesk.mailbox.host": "IMAPサーバー",
+  "helpdesk.mailbox.port": "ポート",
+  "helpdesk.mailbox.userName": "ユーザー名",
+  "helpdesk.mailbox.password": "パスワード",
+  "helpdesk.mailbox.folders": "フォルダー",
+  "helpdesk.mailbox.foldersHelp": "1行に1フォルダー。空の場合はINBOX。",
+  "helpdesk.mailbox.resetNote":
+    "新しいサーバー、ユーザー名、パスワードにすると、各フォルダーの末尾から読み直します。それ以前のメールは読まれません。",
+  "helpdesk.mailbox.status": "状態",
+  "helpdesk.mailbox.status.active": "有効",
+  "helpdesk.mailbox.status.paused": "一時停止",
+  "helpdesk.mailbox.status.failed": "失敗",
+  "helpdesk.mailbox.lastPolled": "最終読み取り",
+  "helpdesk.mailbox.toggle": "一時停止または有効化",
+  "helpdesk.mailbox.remove": "削除",
+  "helpdesk.mailbox.removeAsk": "このメールボックスを削除しますか?",
+  "helpdesk.mailbox.removeBody":
+    "このメールボックスは読み取られなくなります。そこから作成されたチケットは残ります。",
 };
 
 export default messages;

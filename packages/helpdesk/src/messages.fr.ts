@@ -208,6 +208,29 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.composer.note": "Note interne",
   "helpdesk.composer.send.reply": "Envoyer la réponse",
   "helpdesk.composer.send.note": "Ajouter la note",
+  "helpdesk.menu.mailboxes": "Boîtes aux lettres",
+  "helpdesk.mailbox.title": "Boîtes aux lettres",
+  "helpdesk.mailbox.new": "Ajouter une boîte",
+  "helpdesk.mailbox.none":
+    "Aucune boîte pour l'instant. Le courrier vers une adresse de support peut aussi arriver par le webhook du fournisseur de messagerie.",
+  "helpdesk.mailbox.name": "Nom",
+  "helpdesk.mailbox.host": "Serveur IMAP",
+  "helpdesk.mailbox.port": "Port",
+  "helpdesk.mailbox.userName": "Nom d'utilisateur",
+  "helpdesk.mailbox.password": "Mot de passe",
+  "helpdesk.mailbox.folders": "Dossiers",
+  "helpdesk.mailbox.foldersHelp": "Un dossier par ligne ; INBOX si vide.",
+  "helpdesk.mailbox.resetNote":
+    "Un nouveau serveur, nom d'utilisateur ou mot de passe fait reprendre la lecture à la fin de chaque dossier : le courrier arrivé avant n'est pas lu.",
+  "helpdesk.mailbox.status": "État",
+  "helpdesk.mailbox.status.active": "Active",
+  "helpdesk.mailbox.status.paused": "En pause",
+  "helpdesk.mailbox.status.failed": "En échec",
+  "helpdesk.mailbox.lastPolled": "Dernière lecture",
+  "helpdesk.mailbox.toggle": "Mettre en pause ou activer",
+  "helpdesk.mailbox.remove": "Retirer",
+  "helpdesk.mailbox.removeAsk": "Retirer cette boîte ?",
+  "helpdesk.mailbox.removeBody": "La boîte n'est plus lue. Les tickets qui en viennent restent.",
 };
 
 export default messages;

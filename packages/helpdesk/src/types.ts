@@ -56,3 +56,5 @@ export type SavedReplyResponse = JsonBody<
 >["items"][number];
 /** A trigger or time rule as the API shows it. */
 export type TriggerResponse = JsonBody<HelpdeskPaths["/api/v1/helpdesk/triggers"]["get"]>["items"][number];
+/** An IMAP mailbox that support mail is read from; the password is never part of it. */
+export type MailboxResponse = JsonBody<HelpdeskPaths["/api/v1/helpdesk/mailboxes"]["get"]>["items"][number];

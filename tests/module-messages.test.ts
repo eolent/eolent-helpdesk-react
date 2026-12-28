@@ -9,7 +9,7 @@ const modules = [
   {
     name: "helpdesk",
     messages: helpdeskMessages,
-    labels: 8,
+    labels: 9,
     dynamic: [
       "menu.inbox",
       ...["new", "open", "waitingForRequester", "waitingForThirdParty", "solved", "closed"].map(
@@ -31,6 +31,7 @@ const modules = [
         "addNote",
         "sendSavedReply",
       ].map((action) => `rules.action.${action}`),
+      ...["active", "paused", "failed"].map((state) => `mailbox.status.${state}`),
       ...["draft", "published"].map((state) => `kb.state.${state}`),
       ...["internal", "signedIn", "public"].map((visibility) => `kb.visibility.${visibility}`),
       ...["low", "normal", "high", "urgent"].map((priority) => `priority.${priority}`),

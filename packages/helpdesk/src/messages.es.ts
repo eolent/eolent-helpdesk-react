@@ -208,6 +208,29 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.composer.note": "Nota interna",
   "helpdesk.composer.send.reply": "Enviar respuesta",
   "helpdesk.composer.send.note": "Añadir nota",
+  "helpdesk.menu.mailboxes": "Buzones",
+  "helpdesk.mailbox.title": "Buzones",
+  "helpdesk.mailbox.new": "Añadir un buzón",
+  "helpdesk.mailbox.none":
+    "Aún no hay buzones. El correo a una dirección de soporte también puede llegar por el webhook del proveedor de correo.",
+  "helpdesk.mailbox.name": "Nombre",
+  "helpdesk.mailbox.host": "Servidor IMAP",
+  "helpdesk.mailbox.port": "Puerto",
+  "helpdesk.mailbox.userName": "Nombre de usuario",
+  "helpdesk.mailbox.password": "Contraseña",
+  "helpdesk.mailbox.folders": "Carpetas",
+  "helpdesk.mailbox.foldersHelp": "Una carpeta por línea; INBOX si está vacío.",
+  "helpdesk.mailbox.resetNote":
+    "Un servidor, usuario o contraseña nuevos hacen que la lectura empiece de nuevo al final de cada carpeta: el correo anterior no se lee.",
+  "helpdesk.mailbox.status": "Estado",
+  "helpdesk.mailbox.status.active": "Activo",
+  "helpdesk.mailbox.status.paused": "En pausa",
+  "helpdesk.mailbox.status.failed": "Fallido",
+  "helpdesk.mailbox.lastPolled": "Última lectura",
+  "helpdesk.mailbox.toggle": "Pausar o activar",
+  "helpdesk.mailbox.remove": "Quitar",
+  "helpdesk.mailbox.removeAsk": "¿Quitar este buzón?",
+  "helpdesk.mailbox.removeBody": "El buzón deja de leerse. Los tickets que vinieron de él se conservan.",
 };
 
 export default messages;

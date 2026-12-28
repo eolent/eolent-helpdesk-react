@@ -208,6 +208,29 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.composer.note": "Nota interna",
   "helpdesk.composer.send.reply": "Enviar resposta",
   "helpdesk.composer.send.note": "Adicionar nota",
+  "helpdesk.menu.mailboxes": "Caixas de e-mail",
+  "helpdesk.mailbox.title": "Caixas de e-mail",
+  "helpdesk.mailbox.new": "Adicionar caixa de e-mail",
+  "helpdesk.mailbox.none":
+    "Nenhuma caixa ainda. O e-mail para um endereço de suporte também pode chegar pelo webhook do provedor de e-mail.",
+  "helpdesk.mailbox.name": "Nome",
+  "helpdesk.mailbox.host": "Servidor IMAP",
+  "helpdesk.mailbox.port": "Porta",
+  "helpdesk.mailbox.userName": "Nome de usuário",
+  "helpdesk.mailbox.password": "Senha",
+  "helpdesk.mailbox.folders": "Pastas",
+  "helpdesk.mailbox.foldersHelp": "Uma pasta por linha; INBOX se vazio.",
+  "helpdesk.mailbox.resetNote":
+    "Um novo servidor, usuário ou senha faz a leitura recomeçar do fim de cada pasta: o e-mail que chegou antes não é lido.",
+  "helpdesk.mailbox.status": "Estado",
+  "helpdesk.mailbox.status.active": "Ativa",
+  "helpdesk.mailbox.status.paused": "Pausada",
+  "helpdesk.mailbox.status.failed": "Falhou",
+  "helpdesk.mailbox.lastPolled": "Última leitura",
+  "helpdesk.mailbox.toggle": "Pausar ou ativar",
+  "helpdesk.mailbox.remove": "Remover",
+  "helpdesk.mailbox.removeAsk": "Remover esta caixa?",
+  "helpdesk.mailbox.removeBody": "A caixa deixa de ser lida. Os tickets que vieram dela permanecem.",
 };
 
 export default messages;

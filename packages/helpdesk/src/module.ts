@@ -3,6 +3,7 @@ import type { ModuleRegistration } from "@eolent/core";
 import { TicketInboxPage } from "./inbox.tsx";
 import { KnowledgeBasePage } from "./articles.tsx";
 import { PortalPage, requesterPermission } from "./portal.tsx";
+import { MailboxesPage, manageMailboxes } from "./mailboxes.tsx";
 import { RulesPage, SavedRepliesPage, TeamsPage, manageRules } from "./settings.tsx";
 import { OptionsPage, manageOptions } from "./options.tsx";
 import { ReportsPage, readReports } from "./reports.tsx";
@@ -35,6 +36,12 @@ export function helpdeskModule(): ModuleRegistration<ComponentType> {
         permission: readTickets,
       },
       { id: "helpdesk.rules", path: "/helpdesk/rules", component: RulesPage, permission: manageRules },
+      {
+        id: "helpdesk.mailboxes",
+        path: "/helpdesk/mailboxes",
+        component: MailboxesPage,
+        permission: manageMailboxes,
+      },
       {
         id: "helpdesk.options",
         path: "/helpdesk/options",
@@ -90,10 +97,18 @@ export function helpdeskModule(): ModuleRegistration<ComponentType> {
         permission: manageRules,
       },
       {
+        id: "helpdesk.menu.mailboxes",
+        label: "helpdesk.menu.mailboxes",
+        route: "helpdesk.mailboxes",
+        order: 63,
+        group: "administration",
+        permission: manageMailboxes,
+      },
+      {
         id: "helpdesk.menu.options",
         label: "helpdesk.menu.options",
         route: "helpdesk.options",
-        order: 63,
+        order: 64,
         group: "administration",
         permission: manageOptions,
       },

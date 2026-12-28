@@ -207,6 +207,30 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.composer.note": "Interne notitie",
   "helpdesk.composer.send.reply": "Antwoord verzenden",
   "helpdesk.composer.send.note": "Notitie toevoegen",
+  "helpdesk.menu.mailboxes": "Postbussen",
+  "helpdesk.mailbox.title": "Postbussen",
+  "helpdesk.mailbox.new": "Postbus toevoegen",
+  "helpdesk.mailbox.none":
+    "Nog geen postbus. Mail naar een supportadres kan ook via de webhook van de mailprovider binnenkomen.",
+  "helpdesk.mailbox.name": "Naam",
+  "helpdesk.mailbox.host": "IMAP-server",
+  "helpdesk.mailbox.port": "Poort",
+  "helpdesk.mailbox.userName": "Gebruikersnaam",
+  "helpdesk.mailbox.password": "Wachtwoord",
+  "helpdesk.mailbox.folders": "Mappen",
+  "helpdesk.mailbox.foldersHelp": "Eén map per regel; INBOX als het leeg is.",
+  "helpdesk.mailbox.resetNote":
+    "Bij een nieuwe server, gebruikersnaam of wachtwoord begint het lezen opnieuw aan het einde van elke map: eerder ontvangen mail wordt niet gelezen.",
+  "helpdesk.mailbox.status": "Status",
+  "helpdesk.mailbox.status.active": "Actief",
+  "helpdesk.mailbox.status.paused": "Gepauzeerd",
+  "helpdesk.mailbox.status.failed": "Mislukt",
+  "helpdesk.mailbox.lastPolled": "Laatst gelezen",
+  "helpdesk.mailbox.toggle": "Pauzeren of inschakelen",
+  "helpdesk.mailbox.remove": "Verwijderen",
+  "helpdesk.mailbox.removeAsk": "Deze postbus verwijderen?",
+  "helpdesk.mailbox.removeBody":
+    "De postbus wordt niet meer gelezen. De tickets die ervan komen blijven staan.",
 };
 
 export default messages;

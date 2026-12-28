@@ -5,6 +5,7 @@ import {
   KnowledgeBasePage,
   PortalPage,
   ReportsPage,
+  MailboxesPage,
   OptionsPage,
   RulesPage,
   TeamsPage,
@@ -91,6 +92,7 @@ describe("the module", () => {
       "/helpdesk/teams",
       "/helpdesk/replies",
       "/helpdesk/rules",
+      "/helpdesk/mailboxes",
       "/helpdesk/options",
     ]);
     expect(module.routes?.[0]?.permission).toBe("Helpdesk.Tickets.Read");
@@ -472,6 +474,56 @@ describe("the settings screens", () => {
     );
     expect(await screen.findByText("Switched off: Helpdesk.Rules.Failed")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Switch on" })).toBeTruthy();
+  });
+});
+
+describe("the mailboxes page", () => {
+  it("lists a mailbox with its state and adds one with the port the form starts with", async () => {
+    const mailbox = {
+      id: "88888888-8888-4888-8888-888888888888",
+      name: "Support",
+      host: "imap.example.test",
+      port: 993,
+      userName: "support@example.test",
+      folders: ["INBOX"],
+      status: "failed",
+      passwordSetAt: "2020-01-01T09:00:00Z",
+      failureCount: 5,
+      failedAt: null,
+      lastPolledAt: null,
+      version: "1",
+      createdAt: "2020-01-01T09:00:00Z",
+      updatedAt: "2020-01-01T09:00:00Z",
+    };
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/mailboxes": () => ({ items: [mailbox] }),
+      "POST /api/v1/helpdesk/mailboxes": () => mailbox,
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Mailboxes.Manage"]}>
+        <MailboxesPage />
+      </Wrapper>,
+    );
+    expect(await screen.findByText("Support")).toBeTruthy();
+    expect(screen.getByText("Failed")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add a mailbox" }));
+    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: "Billing" } });
+    fireEvent.change(screen.getByLabelText(/^IMAP server/), { target: { value: "imap.example.test" } });
+    fireEvent.change(screen.getByLabelText(/^User name/), { target: { value: "billing@example.test" } });
+    fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "pw" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "POST")).toBe(true);
+    });
+    const post = fake.calls.find((call) => call.method === "POST");
+    expect(post?.options?.body).toEqual({
+      name: "Billing",
+      host: "imap.example.test",
+      port: 993,
+      userName: "billing@example.test",
+      password: "pw",
+      folders: [],
+    });
   });
 });
 
