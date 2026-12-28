@@ -161,7 +161,11 @@ function Conversation(props: { readonly ticket: TicketResponse; readonly onChang
             kind="reply"
             permission="Helpdesk.Tickets.Reply"
             seenUntil={seenUntil}
-            onRefused={messages.reload}
+            onRefused={() => {
+              // The ticket is read again too, so that the next try carries the new last-message time.
+              messages.reload();
+              props.onChanged();
+            }}
             onSent={() => {
               messages.reload();
               props.onChanged();
