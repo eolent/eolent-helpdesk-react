@@ -572,11 +572,7 @@ export function RulesPage(): ReactNode {
 export const ruleEvents = ["created", "changed", "supportMessage", "requesterMessage"] as const;
 
 /** What a rule can do, and the parameter each takes in this form: the status, priority or category code, a team, a person, a tag, a note text or a saved reply; `notify` also takes a second one, the text of the mail. */
-export const ruleActionTypes: readonly {
-  readonly type: string;
-  readonly parameter: string;
-  readonly second?: string;
-}[] = [
+export const ruleActionTypes = [
   { type: "setStatus", parameter: "value" },
   { type: "setPriority", parameter: "value" },
   { type: "setCategory", parameter: "value" },
@@ -588,13 +584,17 @@ export const ruleActionTypes: readonly {
   { type: "addNote", parameter: "text" },
   { type: "sendSavedReply", parameter: "savedReplyId" },
   { type: "notify", parameter: "teamId", second: "text" },
-];
+] as const satisfies readonly {
+  readonly type: string;
+  readonly parameter: string;
+  readonly second?: string;
+}[];
 
 /** A rule with a name, an event, the conditions people use most (priority, assigned or not, the subject contains, a tag) and one action; the backend checks the whole rule. */
 function NewRuleForm(props: { readonly onDone: () => void; readonly onCancel: () => void }): ReactNode {
   const t = useT();
   const client = useClient();
-  const specs: readonly FieldSpec[] = [
+  const base: readonly FieldSpec[] = [
     { name: "name", label: t("helpdesk.rules.name"), required: true, maxLength: 100 },
     {
       name: "event",
@@ -639,13 +639,21 @@ function NewRuleForm(props: { readonly onDone: () => void; readonly onCancel: ()
       help: t("helpdesk.rules.parameterHelp"),
       required: true,
     },
-    {
-      name: "parameter2",
-      label: t("helpdesk.rules.parameter2"),
-      help: t("helpdesk.rules.parameter2Help"),
-      maxLength: 1000,
-    },
   ];
+  // The text of a notification is asked for only when the chosen action takes one.
+  const specs = (values: Values): readonly FieldSpec[] =>
+    ruleActionTypes.some((action) => action.type === values.action && "second" in action)
+      ? [
+          ...base,
+          {
+            name: "parameter2",
+            label: t("helpdesk.rules.parameter2"),
+            help: t("helpdesk.rules.parameter2Help"),
+            required: true,
+            maxLength: 1000,
+          },
+        ]
+      : base;
   return (
     <SimpleForm
       prefix="rule-new"
@@ -669,9 +677,9 @@ function NewRuleForm(props: { readonly onDone: () => void; readonly onCancel: ()
               {
                 type: action?.type ?? "",
                 [action?.parameter ?? "value"]: (values.parameter ?? "").trim(),
-                ...(action?.second === undefined
-                  ? {}
-                  : { [action.second]: (values.parameter2 ?? "").trim() }),
+                ...(action !== undefined && "second" in action
+                  ? { [action.second]: (values.parameter2 ?? "").trim() }
+                  : {}),
               },
             ],
           },
@@ -708,7 +716,7 @@ function ListState<T>(props: {
 
 function SimpleForm<R extends { readonly id: string }>(props: {
   readonly prefix: string;
-  readonly specs: readonly FieldSpec[];
+  readonly specs: readonly FieldSpec[] | ((values: Values) => readonly FieldSpec[]);
   readonly submitLabel: string;
   readonly send: (values: Values, key: string) => Promise<R>;
   readonly onDone: (created: R) => void;
@@ -734,7 +742,7 @@ function SimpleForm<R extends { readonly id: string }>(props: {
       <Stack>
         <Fields
           prefix={props.prefix}
-          specs={props.specs}
+          specs={typeof props.specs === "function" ? props.specs(values) : props.specs}
           values={values}
           errors={change.fields}
           disabled={change.pending}

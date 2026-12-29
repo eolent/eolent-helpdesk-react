@@ -763,6 +763,7 @@ describe("a new rule", () => {
     fireEvent.change(screen.getByLabelText(/Runs when/), { target: { value: "created" } });
     fireEvent.change(screen.getByLabelText(/If the subject contains/), { target: { value: "invoice" } });
     fireEvent.change(screen.getByLabelText(/Then/), { target: { value: "addTag" } });
+    expect(screen.queryByLabelText(/Text of the notification/)).toBeNull();
     fireEvent.change(screen.getByLabelText(/Value/), { target: { value: "billing" } });
     fireEvent.click(screen.getByRole("button", { name: "Create" }));
     await waitFor(() => {
@@ -775,7 +776,7 @@ describe("a new rule", () => {
     expect(body.actions).toEqual([{ type: "addTag", label: "billing" }]);
   });
 
-  it("sends the team and the text of a notify action, and no text for other actions", async () => {
+  it("asks for and sends the team and the text of a notify action", async () => {
     const fake = fakeClient({
       "GET /api/v1/helpdesk/triggers": () => ({ items: [] }),
       "POST /api/v1/helpdesk/triggers": () => ({ id: "99999999-9999-4999-8999-999999999999" }),
@@ -788,7 +789,9 @@ describe("a new rule", () => {
     fireEvent.click(await screen.findByRole("button", { name: "New rule" }));
     fireEvent.change(await screen.findByLabelText(/Name/), { target: { value: "Tell billing" } });
     fireEvent.change(screen.getByLabelText(/Runs when/), { target: { value: "created" } });
+    expect(screen.queryByLabelText(/Text of the notification/)).toBeNull();
     fireEvent.change(screen.getByLabelText(/Then/), { target: { value: "notify" } });
+    expect(await screen.findByLabelText(/Text of the notification/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/Value/), {
       target: { value: "11111111-1111-4111-8111-111111111111" },
     });
