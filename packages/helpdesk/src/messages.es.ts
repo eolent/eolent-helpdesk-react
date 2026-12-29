@@ -106,6 +106,10 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.rules.action.removeTag": "Quitar una etiqueta",
   "helpdesk.rules.action.addNote": "Añadir una nota interna",
   "helpdesk.rules.action.sendSavedReply": "Enviar una respuesta guardada",
+  "helpdesk.rules.action.notify": "Avisar a un equipo por correo",
+  "helpdesk.rules.parameter2": "Texto del aviso",
+  "helpdesk.rules.parameter2Help":
+    "Lo que dice el correo. Nunca incluye el asunto del ticket, solo el número.",
   "helpdesk.rules.none": "Aún no hay ninguna regla.",
   "helpdesk.rules.on": "Activada",
   "helpdesk.rules.off": "Desactivada",

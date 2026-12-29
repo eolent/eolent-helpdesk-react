@@ -774,4 +774,34 @@ describe("a new rule", () => {
     expect(body.condition).toEqual({ priority: null, assigned: null, subjectContains: "invoice", tag: null });
     expect(body.actions).toEqual([{ type: "addTag", label: "billing" }]);
   });
+
+  it("sends the team and the text of a notify action, and no text for other actions", async () => {
+    const fake = fakeClient({
+      "GET /api/v1/helpdesk/triggers": () => ({ items: [] }),
+      "POST /api/v1/helpdesk/triggers": () => ({ id: "99999999-9999-4999-8999-999999999999" }),
+    });
+    render(
+      <Wrapper client={fake.client} permissions={["Helpdesk.Rules.Manage"]}>
+        <RulesPage />
+      </Wrapper>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "New rule" }));
+    fireEvent.change(await screen.findByLabelText(/Name/), { target: { value: "Tell billing" } });
+    fireEvent.change(screen.getByLabelText(/Runs when/), { target: { value: "created" } });
+    fireEvent.change(screen.getByLabelText(/Then/), { target: { value: "notify" } });
+    fireEvent.change(screen.getByLabelText(/Value/), {
+      target: { value: "11111111-1111-4111-8111-111111111111" },
+    });
+    fireEvent.change(screen.getByLabelText(/Text of the notification/), {
+      target: { value: "New invoice ticket" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    await waitFor(() => {
+      expect(fake.calls.some((call) => call.method === "POST")).toBe(true);
+    });
+    const body = fake.calls.find((call) => call.method === "POST")?.options?.body as Record<string, unknown>;
+    expect(body.actions).toEqual([
+      { type: "notify", teamId: "11111111-1111-4111-8111-111111111111", text: "New invoice ticket" },
+    ]);
+  });
 });

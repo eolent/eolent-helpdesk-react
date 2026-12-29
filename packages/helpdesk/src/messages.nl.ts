@@ -106,6 +106,10 @@ const messages: Readonly<Record<string, string>> = {
   "helpdesk.rules.action.removeTag": "Tag verwijderen",
   "helpdesk.rules.action.addNote": "Interne notitie toevoegen",
   "helpdesk.rules.action.sendSavedReply": "Opgeslagen antwoord versturen",
+  "helpdesk.rules.action.notify": "Een team per e-mail op de hoogte brengen",
+  "helpdesk.rules.parameter2": "Tekst van de melding",
+  "helpdesk.rules.parameter2Help":
+    "Wat de e-mail zegt. Er staat nooit het onderwerp van het ticket in, alleen het nummer.",
   "helpdesk.rules.none": "Nog geen regel.",
   "helpdesk.rules.on": "Aan",
   "helpdesk.rules.off": "Uit",

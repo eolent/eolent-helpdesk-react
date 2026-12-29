@@ -571,8 +571,12 @@ export function RulesPage(): ReactNode {
 /** The events a rule made on this page can run on; the time-based rules need a time condition and are not made here. */
 export const ruleEvents = ["created", "changed", "supportMessage", "requesterMessage"] as const;
 
-/** What a rule can do, and the one parameter each takes in this form: the status, priority or category code, a team, a person, a tag, a note text or a saved reply. */
-export const ruleActionTypes = [
+/** What a rule can do, and the parameter each takes in this form: the status, priority or category code, a team, a person, a tag, a note text or a saved reply; `notify` also takes a second one, the text of the mail. */
+export const ruleActionTypes: readonly {
+  readonly type: string;
+  readonly parameter: string;
+  readonly second?: string;
+}[] = [
   { type: "setStatus", parameter: "value" },
   { type: "setPriority", parameter: "value" },
   { type: "setCategory", parameter: "value" },
@@ -583,7 +587,8 @@ export const ruleActionTypes = [
   { type: "removeTag", parameter: "label" },
   { type: "addNote", parameter: "text" },
   { type: "sendSavedReply", parameter: "savedReplyId" },
-] as const;
+  { type: "notify", parameter: "teamId", second: "text" },
+];
 
 /** A rule with a name, an event, the conditions people use most (priority, assigned or not, the subject contains, a tag) and one action; the backend checks the whole rule. */
 function NewRuleForm(props: { readonly onDone: () => void; readonly onCancel: () => void }): ReactNode {
@@ -634,6 +639,12 @@ function NewRuleForm(props: { readonly onDone: () => void; readonly onCancel: ()
       help: t("helpdesk.rules.parameterHelp"),
       required: true,
     },
+    {
+      name: "parameter2",
+      label: t("helpdesk.rules.parameter2"),
+      help: t("helpdesk.rules.parameter2Help"),
+      maxLength: 1000,
+    },
   ];
   return (
     <SimpleForm
@@ -655,7 +666,13 @@ function NewRuleForm(props: { readonly onDone: () => void; readonly onCancel: ()
             event: values.event ?? "",
             condition,
             actions: [
-              { type: action?.type ?? "", [action?.parameter ?? "value"]: (values.parameter ?? "").trim() },
+              {
+                type: action?.type ?? "",
+                [action?.parameter ?? "value"]: (values.parameter ?? "").trim(),
+                ...(action?.second === undefined
+                  ? {}
+                  : { [action.second]: (values.parameter2 ?? "").trim() }),
+              },
             ],
           },
           headers: { "Idempotency-Key": key },
