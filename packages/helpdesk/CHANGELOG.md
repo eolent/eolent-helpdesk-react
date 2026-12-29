@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The rules page can make a `notify` rule: pick the action, give the team id and the text of the e-mail (the notification never carries the ticket's subject). Rules that notify listed people, and the in-app notification, are not made here yet.
 - Mailboxes page (`/helpdesk/mailboxes`, `Helpdesk.Mailboxes.Manage`, in the administration menu): list, add, change, pause or switch on, and remove an IMAP mailbox that support mail is read from. The password is only written. The API description is the backend's with the mailbox operations.
 
 ## 0.2.0-alpha.19
