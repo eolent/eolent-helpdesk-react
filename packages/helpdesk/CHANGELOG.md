@@ -2,8 +2,14 @@
 
 ## Unreleased
 
+## 0.2.0-alpha.20
+
+**Upgrade from `0.2.0-alpha.19`:** raise `@eolent/helpdesk` to `0.2.0-alpha.20`, and use it with the backend `Eolent.Helpdesk` `0.2.0-alpha.20`. The package is built and tested against the kit `0.2.0-alpha.20` (`@eolent/api-client`, `@eolent/core`, `@eolent/shell`, `@eolent/ui`), one version for all of Eolent (hub ADR 0024); the peer ranges are unchanged.
+
+- Released with every kit release at the kit's version (hub ADR 0024). Merged to the main branch since `0.2.0-alpha.19` and so part of this release, the next two entries:
 - The rules page can make a `notify` rule: pick the action, give the team id and the text of the e-mail (the notification never carries the ticket's subject). Rules that notify listed people, and the in-app notification, are not made here yet.
 - Mailboxes page (`/helpdesk/mailboxes`, `Helpdesk.Mailboxes.Manage`, in the administration menu): list, add, change, pause or switch on, and remove an IMAP mailbox that support mail is read from. The password is only written. The API description is the backend's with the mailbox operations.
+- The lock file follows the kit's `0.2.0-alpha.20`; no other package in it changed (pnpm wrote the peer-dependency suffix of the `@eolent/shell` entry again; it carries no new package).
 
 ## 0.2.0-alpha.19
 
